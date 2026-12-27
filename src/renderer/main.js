@@ -565,7 +565,26 @@
     });
   }
 
+  function initBootSplash() {
+    const splash = document.getElementById('boot-splash');
+    if (!splash) return;
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      splash.classList.add('dismissed');
+      window.removeEventListener('keydown', dismiss);
+      splash.removeEventListener('click', dismiss);
+      setTimeout(() => splash.remove(), 460);
+    };
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    splash.addEventListener('click', dismiss);
+    window.addEventListener('keydown', dismiss, { once: true });
+    setTimeout(dismiss, reduced ? 200 : 1750);
+  }
+
   async function init() {
+    initBootSplash();
     const platform = window.omniDeck?.platform || 'darwin';
     document.body.classList.add(`platform-${platform}`);
 

@@ -1842,6 +1842,26 @@ body.resizing-device webview {
 .toast.dismissing { opacity: 0; transform: translateY(6px); }
 .toast-close { border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 15px; }
 
+/* ==========================================================================
+   Windows-style Startup Splash Screen
+   ========================================================================== */
+.boot-splash.rays-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--bg-shell);
+  opacity: 1;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+  cursor: pointer;
+}
+
+.boot-splash.rays-splash.dismissed {
+  opacity: 0;
+  transform: scale(1.025);
+  pointer-events: none;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   :root { --sidebar-width: 204px; }

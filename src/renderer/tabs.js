@@ -893,16 +893,24 @@
       const saved = readStorage('rays_session_tabs', []);
       if (Array.isArray(saved) && saved.length > 0) {
         let activeTabRef = null;
+        let firstBlankPilotRef = null;
         saved.slice(0, MAX_TABS).forEach((item) => {
           const url = (!item?.url || item.url === 'rays.foundation') ? DEFAULT_URL : (safeHttpUrl(item.url) || DEFAULT_URL);
           const mode = ['pilot', 'tab', 'role'].includes(item?.isolationMode) ? item.isolationMode : 'pilot';
+          const pinned = Boolean(item?.pinned);
+          const isBlankPilot = mode === 'pilot' && url === DEFAULT_URL && !pinned;
+          if (isBlankPilot && firstBlankPilotRef) {
+            if (item?.active && !activeTabRef) activeTabRef = firstBlankPilotRef;
+            return;
+          }
           const created = createTab({
             role: item?.role || (mode === 'pilot' ? 'Pilot' : 'RoleA'),
             isolationMode: mode,
             url,
-            pinned: Boolean(item?.pinned),
+            pinned,
             activate: false
           });
+          if (isBlankPilot && created) firstBlankPilotRef = created;
           if (created && item?.active) activeTabRef = created;
         });
         if (state.tabs.length > 0) {

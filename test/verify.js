@@ -47,7 +47,11 @@ console.log('1. Checking project structure, assets & CI/CD files...');
   'src/renderer/overlays.js',
   'src/renderer/main.js',
   'src/newtab/newtab.js',
-  'assets/logo.svg',
+  'assets/animated-logo/rays-logo.svg',
+  'assets/animated-logo/animated-logo.css',
+  'assets/animated-logo/animated-logo.html',
+  'assets/animated-logo/README.md',
+  'assets/logo.png',
   'assets/icon.icns',
   'assets/icon.ico',
   'build/entitlements.mac.plist',
@@ -57,6 +61,7 @@ console.log('1. Checking project structure, assets & CI/CD files...');
   'README.md'
 ].forEach((f) => assert(fs.existsSync(path.join(ROOT, f)), `Exists: ${f}`));
 assert(!fs.existsSync(path.join(ROOT, 'renderer.js')), 'Legacy monolithic renderer.js removed');
+assert(!fs.existsSync(path.join(ROOT, 'assets/logo.svg')), 'Invented logo.svg removed (only original Rays logo kept)');
 
 // 2. JavaScript syntax
 console.log('\n2. Validating JavaScript syntax...');
@@ -202,6 +207,12 @@ assert(!mainJs.includes('abhiSandbox') && !preloadJs.includes('abhiSandbox') && 
 assert(!indexHtml.includes('abhi.health') && !allRendererJs.includes('abhi.health'), 'Removed abhi.health legacy branding');
 assert(!allRendererJs.includes('onclick='), 'Zero inline onclick handlers');
 assert(indexHtml.includes('id="pinned-list"') && indexHtml.includes('id="pilot-list"') && indexHtml.includes('id="dp-panel-network"') && indexHtml.includes('id="dp-panel-storage"'), 'Pilot workspace, pinned tabs & Inspector markup present');
+assert(indexHtml.includes('id="boot-splash"') && indexHtml.includes('assets/animated-logo/animated-logo.css'), 'Windows-style startup splash screen wired in index.html');
+assert(css.includes('.boot-splash.rays-splash') && css.includes('.boot-splash.rays-splash.dismissed'), 'Boot splash transition styles present with higher specificity');
+const tracedSvg = read('assets/animated-logo/rays-logo.svg');
+const tracedPathMatch = tracedSvg.match(/d="([^"]+)"/);
+assert(Boolean(tracedPathMatch) && indexHtml.includes(tracedPathMatch[1]) && newtabHtml.includes(tracedPathMatch[1]), 'index.html & newtab.html use exact traced original Rays logo path');
+assert(read('src/renderer/tabs.js').includes('isBlankPilot') && read('src/renderer/tabs.js').includes('firstBlankPilotRef'), 'Session restore deduplicates blank Pilot tabs');
 assert(!newtabHtml.includes(':3000') && !newtabHtml.includes(':5173'), 'Home page free of port shortcut clutter');
 assert(!css.includes('--font-mono') && !css.includes('#38bdf8'), 'UI free of monospace robotic fonts and neon cyan');
 assert(css.includes('.pinned-tab-tile') && css.includes('.panel-tabs') && css.includes('.settings-menu') && css.includes('.overview-card-thumb'), 'CSS parity for minimal v2.0 components');
@@ -211,7 +222,12 @@ const electronMajor = parseInt(String(pkg.devDependencies?.electron || '').repla
 assert(pkg.version === '2.0.0', 'Package bumped to v2.0.0');
 assert(electronMajor >= 45, `Electron upgraded to v${electronMajor}`);
 assert(pkg.build?.mac?.hardenedRuntime === true && pkg.build?.mac?.entitlements === 'build/entitlements.mac.plist', 'macOS Hardened Runtime + entitlements configured');
-assert(pkg.build?.files?.includes('assets/logo.svg') && !pkg.build?.files?.includes('assets/logo.png'), 'Bundle uses crisp vector SVG logo');
+assert(
+  pkg.build?.files?.includes('assets/animated-logo/rays-logo.svg') &&
+  pkg.build?.files?.includes('assets/animated-logo/animated-logo.css') &&
+  !pkg.build?.files?.includes('assets/logo.svg'),
+  'Bundle includes reusable animated Rays logo assets (not invented logo.svg)'
+);
 
 console.log(`\n========================================`);
 console.log(`Results: ${passed} Passed, ${failed} Failed`);

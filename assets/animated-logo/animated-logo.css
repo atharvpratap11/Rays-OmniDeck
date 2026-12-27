@@ -1,0 +1,234 @@
+/* Rays Foundation — Reusable Animated Logo Stylesheet
+ * Calm, Windows-inspired startup reveal using the traced original Rays S-wave mark.
+ * Drop into any page alongside rays-logo.svg or inline the <svg class="rays-logo-mark">.
+ */
+
+:root {
+  --rays-logo-bg: #111112;
+  --rays-logo-fg: #ececee;
+  --rays-logo-muted: #8b8b93;
+  --rays-logo-track: rgba(255, 255, 255, 0.08);
+  --rays-logo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  --rays-logo-bg: #f6f6f5;
+  --rays-logo-fg: #1c1c1e;
+  --rays-logo-muted: #6e6e73;
+  --rays-logo-track: rgba(28, 28, 30, 0.1);
+}
+
+.rays-splash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--rays-logo-bg);
+  color: var(--rays-logo-fg);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rays-logo-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rays-logo-mark {
+  width: 100%;
+  height: 100%;
+  color: var(--rays-logo-fg);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, clip-path;
+  animation: raysLogoEnter 1.05s var(--rays-logo-ease) forwards;
+}
+
+/* Soft ambient halo that settles quietly behind the mark (neutral, zero neon) */
+.rays-logo-stage::before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  animation: raysLogoAura 1.5s var(--rays-logo-ease) forwards;
+}
+
+/* Subtle diagonal sheen sweeping across the logo once settled */
+.rays-logo-stage::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 65%
+  );
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transform: translateX(-60%);
+  pointer-events: none;
+  animation: raysLogoSheen 0.9s ease-out 0.65s forwards;
+}
+
+[data-theme="light"] .rays-logo-stage::after {
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+}
+
+.rays-logo-wordmark {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--rays-logo-muted);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: raysWordmarkEnter 0.65s var(--rays-logo-ease) 0.36s forwards;
+}
+
+.rays-logo-progress {
+  width: 96px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--rays-logo-track);
+  overflow: hidden;
+  opacity: 0;
+  animation: raysTrackFade 0.45s ease 0.42s forwards;
+}
+
+.rays-logo-progress-bar {
+  display: block;
+  width: 44%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rays-logo-fg);
+  opacity: 0.72;
+  transform: translateX(-100%);
+  animation: raysProgressGlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+}
+
+@keyframes raysLogoEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-26deg);
+    clip-path: circle(8% at 50% 50%);
+  }
+  48% {
+    opacity: 1;
+    clip-path: circle(72% at 50% 50%);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+
+@keyframes raysLogoAura {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  45% {
+    opacity: 0.075;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.03;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes raysLogoSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-65%);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(65%);
+  }
+}
+
+@keyframes raysWordmarkEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes raysTrackFade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes raysProgressGlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  65% {
+    transform: translateX(120%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+/* Optional gentle idle breathing loop for standalone loaders */
+.rays-splash.is-looping .rays-logo-mark {
+  animation:
+    raysLogoEnter 1.05s var(--rays-logo-ease) forwards,
+    raysLogoBreathe 3.2s ease-in-out 1.15s infinite;
+}
+
+.rays-splash.is-looping .rays-logo-progress-bar {
+  animation: raysProgressLoop 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite;
+}
+
+@keyframes raysLogoBreathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.035) rotate(2deg); }
+}
+
+@keyframes raysProgressLoop {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays-logo-mark,
+  .rays-logo-stage::before,
+  .rays-logo-stage::after,
+  .rays-logo-wordmark,
+  .rays-logo-progress,
+  .rays-logo-progress-bar {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .rays-logo-stage::before,
+  .rays-logo-stage::after {
+    opacity: 0 !important;
+  }
+}
