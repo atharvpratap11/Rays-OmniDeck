@@ -216,8 +216,8 @@ function getTitleBarOverlay() {
   if (process.platform !== 'win32') return false;
   const dark = nativeTheme.shouldUseDarkColors;
   return {
-    color: dark ? '#111112' : '#f6f6f5',
-    symbolColor: dark ? '#c4c4ca' : '#3c3c43',
+    color: dark ? '#0a0908' : '#f6f6f5',
+    symbolColor: dark ? '#cbb79d' : '#5c5243',
     height: 44
   };
 }
@@ -233,7 +233,7 @@ function createWindow() {
     minHeight: 540,
     show: false,
     title: 'Rays OmniDeck',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#111112' : '#f6f6f5',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0a0908' : '#f6f6f5',
     icon: path.join(__dirname, 'assets', isMac ? 'icon.icns' : (isWin ? 'icon.ico' : 'icon.png')),
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     titleBarOverlay: getTitleBarOverlay(),
@@ -625,7 +625,44 @@ nativeTheme.on('updated', () => {
 // ==========================================================================
 // Auto-Updater Integration (electron-updater -> GitHub Releases)
 // ==========================================================================
-const RELEASES_URL = 'https://github.com/atharvpratap11/Rays-OmniDeck/releases';
+const RELEASES_URL = 'https://github.com/atharvpratap11/Rays-OmniDeck/releases/latest';
+const RELEASES_API_URL = 'https://api.github.com/repos/atharvpratap11/Rays-OmniDeck/releases/latest';
+
+function isNewerSemver(latest, current) {
+  const parse = (v) => String(v || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const a = parse(latest);
+  const b = parse(current);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) > (b[i] || 0)) return true;
+    if ((a[i] || 0) < (b[i] || 0)) return false;
+  }
+  return false;
+}
+
+async function checkPublicGitHubReleaseFallback() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(RELEASES_API_URL, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Rays-OmniDeck/${APP_VERSION}` },
+      signal: controller.signal
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const tag = String(data?.tag_name || '');
+    if (tag && isNewerSemver(tag, APP_VERSION)) {
+      return {
+        version: tag.replace(/^v/i, ''),
+        url: typeof data.html_url === 'string' && data.html_url.startsWith('https://github.com/') ? data.html_url : RELEASES_URL
+      };
+    }
+    return { upToDate: true, version: APP_VERSION };
+  } catch (_e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function initAutoUpdater() {
   autoUpdater.autoDownload = true;
@@ -655,15 +692,21 @@ function initAutoUpdater() {
     });
   });
   autoUpdater.on('update-downloaded', (info) => mainWindow?.webContents.send('updater:status', { status: 'downloaded', version: info.version }));
-  autoUpdater.on('error', (err) => {
+  autoUpdater.on('error', async (err) => {
     const msg = String(err?.message || err || '');
     console.warn('[AutoUpdater] Error:', msg);
     const unsignedMac = /code signature|not signed|shipit|could not find a signed/i.test(msg);
-    mainWindow?.webContents.send('updater:status', {
-      status: 'error',
-      error: msg,
-      manualDownloadUrl: unsignedMac ? RELEASES_URL : undefined
-    });
+    if (unsignedMac) {
+      const gh = await checkPublicGitHubReleaseFallback();
+      mainWindow?.webContents.send('updater:status', {
+        status: 'error',
+        error: msg,
+        version: gh?.version,
+        manualDownloadUrl: gh?.url || RELEASES_URL
+      });
+      return;
+    }
+    mainWindow?.webContents.send('updater:status', { status: 'error', error: msg });
   });
 }
 
@@ -677,12 +720,31 @@ const APP_VERSION = (() => {
 
 handleTrustedIpc('updater:check-for-updates', async () => {
   if (!app.isPackaged && process.env.TEST_UPDATER !== 'true') {
+    const gh = await checkPublicGitHubReleaseFallback();
+    if (gh && !gh.upToDate) {
+      mainWindow?.webContents.send('updater:status', {
+        status: 'error',
+        version: gh.version,
+        manualDownloadUrl: gh.url
+      });
+      return { status: 'manual-update-available', version: gh.version, url: gh.url };
+    }
     return { status: 'dev-mode', version: APP_VERSION };
   }
   try {
     const result = await autoUpdater.checkForUpdates();
     return { status: 'checking', updateInfo: result?.updateInfo };
   } catch (err) {
+    const gh = await checkPublicGitHubReleaseFallback();
+    if (gh && !gh.upToDate) {
+      mainWindow?.webContents.send('updater:status', {
+        status: 'error',
+        error: err.message,
+        version: gh.version,
+        manualDownloadUrl: gh.url
+      });
+      return { status: 'manual-update-available', version: gh.version, url: gh.url };
+    }
     return { status: 'error', error: err.message };
   }
 });

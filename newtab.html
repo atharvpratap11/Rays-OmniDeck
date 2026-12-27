@@ -7,50 +7,72 @@
   <title>rays.foundation</title>
   <style>
     :root {
-      --bg: #111112;
-      --surface: #18181b;
-      --surface-hover: #202024;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(255, 255, 255, 0.22);
-      --text: #e8e8ea;
-      --muted: #8b8b93;
-      --faint: #5c5c63;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      color-scheme: dark;
+      --bg: #0a0908;
+      --surface: #12100e;
+      --surface-elevated: #171411;
+      --surface-hover: #1b1714;
+      --border: rgba(239, 234, 225, 0.14);
+      --border-strong: rgba(239, 234, 225, 0.34);
+      --text: #efeae1;
+      --text-secondary: #cbc3b6;
+      --muted: #9e958a;
+      --accent: #cbb79d;
+      --accent-soft: rgba(203, 183, 157, 0.14);
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239e958a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      --font-display: "Jost", "Avenir Next", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
     }
 
     @media (prefers-color-scheme: light) {
       :root {
+        color-scheme: light;
         --bg: #f6f6f5;
         --surface: #ffffff;
-        --surface-hover: #f0f0ee;
-        --border: rgba(28, 28, 30, 0.09);
-        --border-focus: rgba(28, 28, 30, 0.24);
+        --surface-elevated: #ffffff;
+        --surface-hover: #eeece7;
+        --border: rgba(28, 28, 30, 0.12);
+        --border-strong: rgba(142, 119, 87, 0.45);
         --text: #1c1c1e;
-        --muted: #6e6e73;
-        --faint: #a1a1a6;
+        --text-secondary: #4e4942;
+        --muted: #787066;
+        --accent: #8e7757;
+        --accent-soft: rgba(142, 119, 87, 0.12);
+        --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23787066' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
       }
     }
 
     html[data-theme="dark"] {
-      --bg: #111112;
-      --surface: #18181b;
-      --surface-hover: #202024;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(255, 255, 255, 0.22);
-      --text: #e8e8ea;
-      --muted: #8b8b93;
-      --faint: #5c5c63;
+      color-scheme: dark;
+      --bg: #0a0908;
+      --surface: #12100e;
+      --surface-elevated: #171411;
+      --surface-hover: #1b1714;
+      --border: rgba(239, 234, 225, 0.14);
+      --border-strong: rgba(239, 234, 225, 0.34);
+      --text: #efeae1;
+      --text-secondary: #cbc3b6;
+      --muted: #9e958a;
+      --accent: #cbb79d;
+      --accent-soft: rgba(203, 183, 157, 0.14);
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239e958a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
 
     html[data-theme="light"] {
+      color-scheme: light;
       --bg: #f6f6f5;
       --surface: #ffffff;
-      --surface-hover: #f0f0ee;
-      --border: rgba(28, 28, 30, 0.09);
-      --border-focus: rgba(28, 28, 30, 0.24);
+      --surface-elevated: #ffffff;
+      --surface-hover: #eeece7;
+      --border: rgba(28, 28, 30, 0.12);
+      --border-strong: rgba(142, 119, 87, 0.45);
       --text: #1c1c1e;
-      --muted: #6e6e73;
-      --faint: #a1a1a6;
+      --text-secondary: #4e4942;
+      --muted: #787066;
+      --accent: #8e7757;
+      --accent-soft: rgba(142, 119, 87, 0.12);
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23787066' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -66,7 +88,7 @@
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      padding: 32px;
+      padding: clamp(20px, 5vw, 48px);
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -74,12 +96,12 @@
 
     .container {
       width: 100%;
-      max-width: 560px;
+      max-width: min(580px, 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 28px;
-      margin-top: -56px;
+      gap: clamp(20px, 3.5vh, 30px);
+      margin-top: -4vh;
     }
 
     .brand {
@@ -90,16 +112,28 @@
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      color: var(--text);
-      opacity: 0.9;
+      width: clamp(34px, 4vw, 44px);
+      height: clamp(34px, 4vw, 44px);
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+      animation: logoRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, logoBreathe 5.5s ease-in-out 0.75s infinite;
+    }
+
+    @keyframes logoRise {
+      from { opacity: 0; transform: scale3d(0.86, 0.86, 1) translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+    }
+
+    @keyframes logoBreathe {
+      0%, 100% { transform: scale3d(1, 1, 1); opacity: 0.96; }
+      50% { transform: scale3d(1.03, 1.03, 1); opacity: 1; }
     }
 
     .brand-wordmark {
-      font-size: 26px;
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 450;
+      letter-spacing: 0.04em;
       color: var(--text);
     }
 
@@ -108,36 +142,47 @@
     .search-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       height: 54px;
-      padding: 0 12px 0 20px;
+      padding: 0 10px 0 18px;
       border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
-      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .search-wrap:hover {
+      border-color: var(--border-strong);
     }
 
     .search-wrap:focus-within {
-      border-color: var(--border-focus);
-      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.22);
+      background: var(--surface-elevated);
+      border-color: var(--accent);
     }
 
     .search-icon {
-      color: var(--faint);
+      color: var(--muted);
       flex-shrink: 0;
     }
 
     .search-input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
+      box-shadow: none;
       background: transparent;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 400;
-      letter-spacing: -0.01em;
-      font-family: inherit;
+      letter-spacing: -0.005em;
+      font-family: var(--font-sans);
+    }
+
+    .search-input:focus,
+    .search-input:focus-visible {
+      outline: none;
+      box-shadow: none;
     }
 
     .search-input::placeholder {
@@ -145,26 +190,39 @@
     }
 
     .engine-select {
-      height: 30px;
-      padding: 0 10px;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 32px;
+      padding: 0 26px 0 10px;
       border-radius: 9px;
       border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
+      background-color: transparent;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px 12px;
+      color: var(--text-secondary);
       font-size: 12.5px;
       font-weight: 450;
       font-family: inherit;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      outline: none;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .engine-select:hover {
-      background: var(--surface-hover);
+      background-color: var(--surface-hover);
       color: var(--text);
     }
 
+    .engine-select:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
     .engine-select option {
-      background: var(--surface);
+      background: var(--surface-elevated);
       color: var(--text);
     }
 
@@ -172,25 +230,33 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      border: none;
+      border: 1px solid var(--border);
       background: var(--surface-hover);
-      color: var(--muted);
+      color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      outline: none;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .search-btn:hover {
+      border-color: var(--accent);
       color: var(--text);
     }
 
+    .search-btn:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
     .subtle-hint {
-      font-size: 12.5px;
-      color: var(--faint);
-      letter-spacing: -0.005em;
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
     .wallpaper-fab {
@@ -202,30 +268,32 @@
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
-      color: var(--faint);
+      color: var(--muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      outline: none;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .wallpaper-fab:hover {
+    .wallpaper-fab:hover,
+    .wallpaper-fab:focus-visible {
       background: var(--surface);
       border-color: var(--border);
-      color: var(--text);
+      color: var(--accent);
     }
 
     .wallpaper-popover {
       position: fixed;
       bottom: 66px;
       right: 22px;
-      width: 268px;
+      width: min(272px, calc(100vw - 32px));
       padding: 18px;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background: var(--surface-elevated);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -235,8 +303,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      font-weight: 500;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: var(--text);
     }
 
     .popover-close {
@@ -246,18 +316,42 @@
       font-size: 18px;
       cursor: pointer;
       padding: 2px 4px;
+      outline: none;
     }
 
-    .wp-select, .wp-input {
+    .popover-close:hover { color: var(--text); }
+
+    .wp-select,
+    .wp-input {
       width: 100%;
       height: 36px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      padding: 0 11px;
+      padding: 0 12px;
       font-size: 12.5px;
-      font-family: inherit;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .wp-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 32px;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 12px 12px;
+      cursor: pointer;
+    }
+
+    .wp-select:focus,
+    .wp-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      outline: none;
     }
 
     .wp-row {
@@ -265,7 +359,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
     .wp-btn {
@@ -278,11 +372,40 @@
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
+      outline: none;
     }
+
+    .wp-btn:hover { border-color: var(--accent); }
 
     .wp-error {
       font-size: 11.5px;
-      color: #d97a7a;
+      color: #d4807a;
+    }
+
+    @media (max-width: 520px) {
+      .search-wrap {
+        height: 48px;
+        padding: 0 8px 0 14px;
+        gap: 6px;
+      }
+      .engine-select {
+        max-width: 96px;
+        padding: 0 22px 0 8px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (min-width: 1700px) {
+      .container { max-width: 640px; }
+      .search-wrap { height: 58px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand-logo {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
   </style>
 </head>
@@ -290,7 +413,14 @@
   <main class="container">
     <div class="brand">
       <svg class="brand-logo" viewBox="0 0 1000 1000" fill="none" aria-hidden="true">
-        <path fill="currentColor" d="M 484.8 60.0 C 458.5 60.4 438.5 63.0 413.3 68.1 C 388.1 73.2 350.9 81.5 333.6 90.6 C 316.3 99.7 301.7 118.4 309.6 122.9 C 317.6 127.4 355.1 117.2 381.3 117.4 C 407.5 117.5 438.8 119.1 466.8 123.9 C 494.7 128.6 523.0 135.4 549.0 145.9 C 575.0 156.5 602.4 171.9 622.8 187.3 C 643.1 202.6 658.4 216.8 671.1 238.1 C 683.7 259.3 696.2 288.6 698.6 314.8 C 700.9 341.0 696.2 374.8 685.2 395.2 C 674.1 415.7 654.6 429.1 632.1 437.3 C 609.6 445.5 577.1 447.1 550.0 444.5 C 522.9 441.9 495.7 431.7 469.6 421.7 C 443.5 411.7 416.9 395.2 393.4 384.4 C 369.8 373.6 353.1 364.4 328.4 356.8 C 303.7 349.1 273.0 340.1 245.2 338.3 C 217.4 336.6 185.0 339.1 161.6 346.3 C 138.2 353.4 120.6 363.6 105.0 381.4 C 89.5 399.2 75.3 427.0 68.2 453.1 C 61.1 479.2 61.1 509.8 62.5 538.1 C 64.0 566.4 70.4 597.6 76.9 622.8 C 83.4 647.9 89.9 665.8 101.4 689.0 C 112.8 712.3 128.4 739.3 145.6 762.3 C 162.8 785.2 185.2 808.8 204.6 826.9 C 224.1 844.9 240.0 856.9 262.2 870.6 C 284.5 884.3 311.8 898.6 338.0 908.9 C 364.3 919.2 391.9 927.1 419.9 932.3 C 447.9 937.5 479.7 939.8 506.1 940.0 C 532.4 940.2 552.7 937.8 577.9 933.3 C 603.1 928.7 641.7 920.8 657.5 912.6 C 673.4 904.5 682.3 889.1 673.2 884.5 C 664.1 880.0 628.9 886.7 602.8 885.5 C 576.6 884.2 544.2 882.6 516.3 876.9 C 488.3 871.3 460.5 863.3 435.1 851.6 C 409.7 839.8 383.0 822.9 363.9 806.3 C 344.7 789.8 330.8 774.5 320.2 752.3 C 309.6 730.1 299.2 699.0 300.2 673.2 C 301.3 647.3 312.4 615.2 326.4 596.9 C 340.5 578.7 361.2 569.5 384.5 563.6 C 407.7 557.6 439.0 557.1 465.8 561.4 C 492.5 565.6 518.9 578.2 544.8 589.1 C 570.6 600.0 597.2 616.2 620.8 626.8 C 644.5 637.4 661.6 645.9 686.5 652.7 C 711.4 659.5 742.6 667.4 770.2 667.5 C 797.7 667.6 829.5 662.3 851.8 653.2 C 874.1 644.0 890.3 632.0 904.1 612.7 C 918.0 593.4 929.6 564.3 935.1 537.5 C 940.7 510.7 939.8 480.2 937.5 452.0 C 935.1 423.7 928.1 392.9 921.0 368.0 C 913.9 343.1 907.0 325.4 895.0 302.4 C 882.9 279.4 866.7 252.6 849.0 230.0 C 831.2 207.5 808.2 184.6 788.3 167.0 C 768.5 149.5 752.4 138.1 729.9 124.8 C 707.5 111.6 680.1 97.6 653.6 87.7 C 627.1 77.9 599.3 70.5 571.1 65.9 C 543.0 61.3 511.1 59.6 484.8 60.0 Z"/>
+        <defs>
+          <linearGradient id="rays-bronze-newtab" x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#f6f1e7"/>
+            <stop offset="50%" stop-color="#d8c2a0"/>
+            <stop offset="100%" stop-color="#8e7757"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#rays-bronze-newtab)" d="M 484.8 60.0 C 458.5 60.4 438.5 63.0 413.3 68.1 C 388.1 73.2 350.9 81.5 333.6 90.6 C 316.3 99.7 301.7 118.4 309.6 122.9 C 317.6 127.4 355.1 117.2 381.3 117.4 C 407.5 117.5 438.8 119.1 466.8 123.9 C 494.7 128.6 523.0 135.4 549.0 145.9 C 575.0 156.5 602.4 171.9 622.8 187.3 C 643.1 202.6 658.4 216.8 671.1 238.1 C 683.7 259.3 696.2 288.6 698.6 314.8 C 700.9 341.0 696.2 374.8 685.2 395.2 C 674.1 415.7 654.6 429.1 632.1 437.3 C 609.6 445.5 577.1 447.1 550.0 444.5 C 522.9 441.9 495.7 431.7 469.6 421.7 C 443.5 411.7 416.9 395.2 393.4 384.4 C 369.8 373.6 353.1 364.4 328.4 356.8 C 303.7 349.1 273.0 340.1 245.2 338.3 C 217.4 336.6 185.0 339.1 161.6 346.3 C 138.2 353.4 120.6 363.6 105.0 381.4 C 89.5 399.2 75.3 427.0 68.2 453.1 C 61.1 479.2 61.1 509.8 62.5 538.1 C 64.0 566.4 70.4 597.6 76.9 622.8 C 83.4 647.9 89.9 665.8 101.4 689.0 C 112.8 712.3 128.4 739.3 145.6 762.3 C 162.8 785.2 185.2 808.8 204.6 826.9 C 224.1 844.9 240.0 856.9 262.2 870.6 C 284.5 884.3 311.8 898.6 338.0 908.9 C 364.3 919.2 391.9 927.1 419.9 932.3 C 447.9 937.5 479.7 939.8 506.1 940.0 C 532.4 940.2 552.7 937.8 577.9 933.3 C 603.1 928.7 641.7 920.8 657.5 912.6 C 673.4 904.5 682.3 889.1 673.2 884.5 C 664.1 880.0 628.9 886.7 602.8 885.5 C 576.6 884.2 544.2 882.6 516.3 876.9 C 488.3 871.3 460.5 863.3 435.1 851.6 C 409.7 839.8 383.0 822.9 363.9 806.3 C 344.7 789.8 330.8 774.5 320.2 752.3 C 309.6 730.1 299.2 699.0 300.2 673.2 C 301.3 647.3 312.4 615.2 326.4 596.9 C 340.5 578.7 361.2 569.5 384.5 563.6 C 407.7 557.6 439.0 557.1 465.8 561.4 C 492.5 565.6 518.9 578.2 544.8 589.1 C 570.6 600.0 597.2 616.2 620.8 626.8 C 644.5 637.4 661.6 645.9 686.5 652.7 C 711.4 659.5 742.6 667.4 770.2 667.5 C 797.7 667.6 829.5 662.3 851.8 653.2 C 874.1 644.0 890.3 632.0 904.1 612.7 C 918.0 593.4 929.6 564.3 935.1 537.5 C 940.7 510.7 939.8 480.2 937.5 452.0 C 935.1 423.7 928.1 392.9 921.0 368.0 C 913.9 343.1 907.0 325.4 895.0 302.4 C 882.9 279.4 866.7 252.6 849.0 230.0 C 831.2 207.5 808.2 184.6 788.3 167.0 C 768.5 149.5 752.4 138.1 729.9 124.8 C 707.5 111.6 680.1 97.6 653.6 87.7 C 627.1 77.9 599.3 70.5 571.1 65.9 C 543.0 61.3 511.1 59.6 484.8 60.0 Z"/>
       </svg>
       <span class="brand-wordmark">rays.foundation</span>
     </div>
@@ -337,10 +467,10 @@
       <button id="close-wallpaper-popover" type="button" class="popover-close" aria-label="Close">&times;</button>
     </div>
     <select id="wallpaper-select" class="wp-select" aria-label="Background preset">
-      <option value="matte">Matte (Default)</option>
-      <option value="charcoal">Warm Charcoal</option>
-      <option value="stone">Soft Stone</option>
-      <option value="mist">Quiet Mist</option>
+      <option value="matte">Warm Obsidian (Default)</option>
+      <option value="charcoal">Warm Umber</option>
+      <option value="stone">Antique Stone</option>
+      <option value="mist">Champagne Mist</option>
     </select>
     <div class="wp-row">
       <span>Custom image</span>

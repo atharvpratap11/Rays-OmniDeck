@@ -855,7 +855,7 @@
       if (item.label || item.color) {
         const existing = state.roles[item.role] || {};
         state.roles[item.role] = {
-          color: validateHexColor(item.color || existing.color || '#38bdf8'),
+          color: validateHexColor(item.color || existing.color || '#cbb79d'),
           label: item.label || existing.label || item.role,
           desc: existing.desc || ''
         };

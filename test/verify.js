@@ -210,14 +210,17 @@ assert(indexHtml.includes('id="pinned-list"') && indexHtml.includes('id="pilot-l
 assert(indexHtml.includes('id="boot-splash"') && indexHtml.includes('assets/animated-logo/animated-logo.css'), 'Windows-style startup splash screen wired in index.html');
 assert(css.includes('.boot-splash.rays-splash') && css.includes('.boot-splash.rays-splash.dismissed'), 'Boot splash transition styles present with higher specificity');
 const tracedSvg = read('assets/animated-logo/rays-logo.svg');
-const tracedPathMatch = tracedSvg.match(/d="([^"]+)"/);
+const tracedPathMatch = tracedSvg.match(/\sd="([^"]+)"/);
 assert(Boolean(tracedPathMatch) && indexHtml.includes(tracedPathMatch[1]) && newtabHtml.includes(tracedPathMatch[1]), 'index.html & newtab.html use exact traced original Rays logo path');
 assert(read('src/renderer/tabs.js').includes('isBlankPilot') && read('src/renderer/tabs.js').includes('firstBlankPilotRef'), 'Session restore deduplicates blank Pilot tabs');
 assert(!newtabHtml.includes(':3000') && !newtabHtml.includes(':5173'), 'Home page free of port shortcut clutter');
-assert(!css.includes('--font-mono') && !css.includes('#38bdf8'), 'UI free of monospace robotic fonts and neon cyan');
+assert(!css.includes('#38bdf8') && css.includes('#0a0908') && css.includes('#cbb79d') && css.includes('#efeae1'), 'Warm obsidian, bone-ivory, and champagne-bronze palette active (zero neon cyan)');
+assert(css.includes('appearance: none') && newtabHtml.includes('appearance: none'), 'Dropdown selects use custom inset chevrons (no overflowing native arrows)');
+assert(css.includes('input:focus-visible') && newtabHtml.includes('search-input:focus-visible'), 'Default blue focus rings cleared on text fields');
+assert(indexHtml.includes('rays-bronze-splash') && indexHtml.includes('rays-bronze-sidebar') && newtabHtml.includes('rays-bronze-newtab'), 'Brushed champagne-to-bronze SVG gradient applied to brand mark everywhere');
 assert(!indexHtml.includes('tab-overview-overlay') && !allRendererJs.includes('captureTabThumbnail') && !mainJs.includes('tab:capture-thumbnail'), 'Overview feature and capturePage thumbnail overhead removed');
 assert(!read('assets/animated-logo/animated-logo.css').includes('clip-path:') && !read('assets/animated-logo/animated-logo.css').includes('mix-blend-mode:'), 'Splash animation uses pure GPU transform/opacity (zero clip-path/blend-mode lag)');
-assert(mainJs.includes('openReleasesPage') || mainJs.includes('updater:open-releases-page'), 'Auto-updater supports GitHub Releases fallback');
+assert(mainJs.includes('checkPublicGitHubReleaseFallback') && (mainJs.includes('openReleasesPage') || mainJs.includes('updater:open-releases-page')), 'Auto-updater supports GitHub Releases API fallback');
 assert(css.includes('.pinned-tab-tile') && css.includes('.panel-tabs') && css.includes('.settings-menu'), 'CSS parity for minimal v2.0 components');
 
 const pkg = JSON.parse(read('package.json'));

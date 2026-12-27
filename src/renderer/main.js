@@ -445,8 +445,8 @@
         updateReadyToInstall = false;
         if (data.manualDownloadUrl) {
           dom.updateBadgeDot.hidden = false;
-          dom.updateBannerTitle.textContent = 'Update available on GitHub';
-          dom.updateBannerDesc.textContent = 'Unsigned macOS builds require downloading the new release manually.';
+          dom.updateBannerTitle.textContent = data.version ? `Update available (v${data.version})` : 'Update available on GitHub';
+          dom.updateBannerDesc.textContent = 'Download the latest release directly from GitHub Releases.';
           dom.updateProgressBarWrap.hidden = true;
           dom.updateRestartBtn.textContent = 'Download from GitHub';
           dom.updateRestartBtn.disabled = false;

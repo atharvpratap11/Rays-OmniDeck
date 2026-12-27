@@ -13,17 +13,17 @@
   };
 
   const WALLPAPERS_DARK = {
-    matte: '#111112',
-    charcoal: 'linear-gradient(180deg, #161618 0%, #101012 100%)',
-    stone: 'linear-gradient(160deg, #1a1918 0%, #121213 100%)',
-    mist: 'radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.04) 0px, transparent 60%), #111112'
+    matte: '#0a0908',
+    charcoal: 'linear-gradient(180deg, #12100e 0%, #0a0908 100%)',
+    stone: 'linear-gradient(160deg, #171411 0%, #0d0b0a 100%)',
+    mist: 'radial-gradient(at 50% 0%, rgba(203, 183, 157, 0.06) 0px, transparent 62%), #0a0908'
   };
 
   const WALLPAPERS_LIGHT = {
     matte: '#f6f6f5',
-    charcoal: 'linear-gradient(180deg, #f3f3f1 0%, #ececea 100%)',
-    stone: 'linear-gradient(160deg, #f8f7f4 0%, #efede8 100%)',
-    mist: 'radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.85) 0px, transparent 65%), #f2f2f0'
+    charcoal: 'linear-gradient(180deg, #f3f1ec 0%, #ebe7df 100%)',
+    stone: 'linear-gradient(160deg, #f8f6f2 0%, #ede9e0 100%)',
+    mist: 'radial-gradient(at 50% 0%, rgba(142, 119, 87, 0.08) 0px, transparent 65%), #f6f6f5'
   };
 
   const searchForm = document.getElementById('search-form');

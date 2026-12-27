@@ -4,10 +4,11 @@
  */
 
 :root {
-  --rays-logo-bg: #111112;
-  --rays-logo-fg: #ececee;
-  --rays-logo-muted: #8b8b93;
-  --rays-logo-track: rgba(255, 255, 255, 0.08);
+  --rays-logo-bg: #0a0908;
+  --rays-logo-fg: #efeae1;
+  --rays-logo-muted: #9e958a;
+  --rays-logo-accent: #cbb79d;
+  --rays-logo-track: rgba(239, 234, 225, 0.1);
   --rays-logo-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -15,6 +16,7 @@
   --rays-logo-bg: #f6f6f5;
   --rays-logo-fg: #1c1c1e;
   --rays-logo-muted: #6e6e73;
+  --rays-logo-accent: #8e7757;
   --rays-logo-track: rgba(28, 28, 30, 0.1);
 }
 
@@ -77,8 +79,8 @@
   width: 44%;
   height: 100%;
   border-radius: inherit;
-  background: var(--rays-logo-fg);
-  opacity: 0.75;
+  background: var(--rays-logo-accent);
+  opacity: 0.9;
   will-change: transform;
   transform: translate3d(-100%, 0, 0);
   animation: raysProgressGlide 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.22s forwards;

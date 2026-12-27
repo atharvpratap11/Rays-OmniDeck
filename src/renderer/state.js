@@ -4,11 +4,11 @@
   const { readStorage, validateHexColor } = window.OmniUtils;
 
   const DEFAULT_ROLE_CONFIGS = {
-    Pilot: { color: '#a1a1aa', label: 'Pilot', desc: 'Main browser (logins, Gemini, Spotify, GitHub)' },
-    RoleA: { color: '#6b9f8d', label: 'Role A', desc: 'Isolated workspace persona' },
-    RoleB: { color: '#7c96b8', label: 'Role B', desc: 'Isolated workspace persona' },
-    RoleC: { color: '#9e8fb2', label: 'Role C', desc: 'Isolated workspace persona' },
-    RoleD: { color: '#c4947a', label: 'Role D', desc: 'Isolated workspace persona' }
+    Pilot: { color: '#efeae1', label: 'Pilot', desc: 'Main browser (logins, Gemini, Spotify, GitHub)' },
+    RoleA: { color: '#cbb79d', label: 'Role A', desc: 'Isolated workspace persona' },
+    RoleB: { color: '#8ea394', label: 'Role B', desc: 'Isolated workspace persona' },
+    RoleC: { color: '#8f9db3', label: 'Role C', desc: 'Isolated workspace persona' },
+    RoleD: { color: '#b58d7f', label: 'Role D', desc: 'Isolated workspace persona' }
   };
 
   function loadRoleConfigs() {
@@ -18,7 +18,7 @@
       Object.entries(saved).forEach(([key, cfg]) => {
         if (!key || key === '__NEW_ROLE__' || !cfg || typeof cfg !== 'object') return;
         merged[key] = {
-          color: validateHexColor(cfg.color, '#38bdf8'),
+          color: validateHexColor(cfg.color, '#cbb79d'),
           label: String(cfg.label || key).slice(0, 32),
           desc: String(cfg.desc || '').slice(0, 120)
         };
@@ -65,7 +65,7 @@
     themeMode: readStorage('rays_theme_mode', 'auto'),
     activeDpTab: 'cookies',
     editingRoleKey: null,
-    selectedModalColor: '#a1a1aa',
+    selectedModalColor: '#cbb79d',
     pendingRoleSwitch: null,
     draggedTabId: null,
     downloads: new Map(),

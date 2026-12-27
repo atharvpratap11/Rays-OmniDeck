@@ -454,7 +454,7 @@
     dom.roleModalTitle.textContent = existing ? `Edit Role: ${existing.label}` : 'New Custom Role';
     dom.roleNameInput.value = existing ? existing.label : '';
     dom.roleDescInput.value = existing ? existing.desc || '' : '';
-    state.selectedModalColor = existing ? validateHexColor(existing.color) : '#38bdf8';
+    state.selectedModalColor = existing ? validateHexColor(existing.color) : '#cbb79d';
 
     document.querySelectorAll('.color-choice').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.color === state.selectedModalColor);
@@ -882,7 +882,7 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.color-choice').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        state.selectedModalColor = btn.dataset.color || '#38bdf8';
+        state.selectedModalColor = btn.dataset.color || '#cbb79d';
       });
     });
 

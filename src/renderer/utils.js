@@ -26,7 +26,7 @@
       .replace(/'/g, '&#039;');
   }
 
-  function validateHexColor(color, fallback = '#38bdf8') {
+  function validateHexColor(color, fallback = '#cbb79d') {
     return typeof color === 'string' && HEX_COLOR_RE.test(color.trim()) ? color.trim() : fallback;
   }
 
@@ -150,7 +150,7 @@
       desc: 'Admin, Member, and Guest isolated tabs side-by-side on localhost:3000',
       tabs: [
         { role: 'RoleA', label: 'Admin', color: '#10b981', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
-        { role: 'RoleB', label: 'Member', color: '#38bdf8', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
+        { role: 'RoleB', label: 'Member', color: '#cbb79d', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
         { role: 'RoleC', label: 'Guest', color: '#8b5cf6', isolationMode: 'ephemeral', url: 'http://localhost:3000', pinned: false }
       ]
     },
@@ -159,7 +159,7 @@
       name: 'Marketplace Buyer / Seller / Ops',
       desc: '3 isolated sessions for testing checkout, fulfillment, and disputes',
       tabs: [
-        { role: 'RoleA', label: 'Buyer', color: '#38bdf8', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
+        { role: 'RoleA', label: 'Buyer', color: '#cbb79d', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
         { role: 'RoleB', label: 'Seller', color: '#f59e0b', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false },
         { role: 'RoleC', label: 'Ops', color: '#ec4899', isolationMode: 'tab', url: 'http://localhost:3000', pinned: false }
       ]
@@ -170,7 +170,7 @@
       desc: 'Pinned app tab on localhost:5173 plus isolated docs & QA tabs',
       tabs: [
         { role: 'RoleA', label: 'App', color: '#10b981', isolationMode: 'tab', url: 'http://localhost:5173', pinned: true },
-        { role: 'RoleB', label: 'QA', color: '#38bdf8', isolationMode: 'ephemeral', url: 'http://localhost:5173', pinned: false }
+        { role: 'RoleB', label: 'QA', color: '#cbb79d', isolationMode: 'ephemeral', url: 'http://localhost:5173', pinned: false }
       ]
     }
   ];
