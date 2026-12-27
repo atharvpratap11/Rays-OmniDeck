@@ -134,16 +134,6 @@
     }, 160);
   }
 
-  async function captureTabThumbnail(tab) {
-    if (!tab || tab.isSleeping || !tab.domReady || isNewTabPage(tab.url)) return;
-    const wcId = getTabWebContentsId(tab);
-    if (!wcId || !window.omniDeck?.captureThumbnail) return;
-    try {
-      const dataUrl = await window.omniDeck.captureThumbnail(wcId);
-      if (dataUrl) tab.thumbnail = dataUrl;
-    } catch (_e) {}
-  }
-
   function renderPinnedStrip() {
     if (!dom.pinnedList) return;
     const pinnedTabs = state.tabs.filter((t) => t.pinned);
@@ -639,7 +629,6 @@
     const previous = getActiveTab();
     if (previous && previous.id !== tabId) {
       previous.lastActiveAt = Date.now();
-      captureTabThumbnail(previous);
     }
 
     state.activeTabId = tabId;
@@ -1016,7 +1005,6 @@
     requestRoleChange,
     setTabZoom,
     updateNetworkBadge,
-    captureTabThumbnail,
     applyWorkspaceTemplate,
     restoreSessionOrDefault,
     persistSession,

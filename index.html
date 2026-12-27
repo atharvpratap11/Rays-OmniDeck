@@ -83,14 +83,6 @@
 
       <!-- Calm Bottom Utility Dock -->
       <div class="sidebar-dock" aria-label="Tools">
-        <button id="dock-overview-btn" type="button" class="icon-btn-sm" title="Overview" aria-label="Open tab overview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
-            <rect x="3" y="3" width="7" height="7" rx="1.8"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.8"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.8"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.8"/>
-          </svg>
-        </button>
         <button id="dock-bookmarks-btn" type="button" class="icon-btn-sm" title="Bookmarks" aria-label="Open bookmarks">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
             <polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/>
@@ -304,10 +296,6 @@
                 <button type="button" class="menu-item" id="menu-find-btn" role="menuitem">
                   <span class="menu-item-label">Find in page</span>
                   <span class="menu-item-shortcut">⌘F</span>
-                </button>
-                <button type="button" class="menu-item" id="menu-tab-overview-btn" role="menuitem">
-                  <span class="menu-item-label">Overview</span>
-                  <span class="menu-item-shortcut">⌘⇧O</span>
                 </button>
                 <button type="button" class="menu-item" id="menu-bookmarks-btn" role="menuitem">
                   <span class="menu-item-label">Bookmarks</span>
@@ -689,22 +677,6 @@
         <button id="role-switch-isolate-btn" type="button" class="btn-primary">Switch &amp; reload</button>
       </div>
     </div>
-  </div>
-
-  <!-- Overview Overlay -->
-  <div id="tab-overview-overlay" class="tab-overview-overlay" role="dialog" aria-modal="true" aria-label="Overview" hidden>
-    <div class="tab-overview-header">
-      <div class="tab-overview-title-wrap">
-        <span class="tab-overview-title">Overview</span>
-        <span id="tab-overview-count" class="tab-overview-badge">0 tabs</span>
-      </div>
-      <div class="tab-overview-actions">
-        <input type="text" id="overview-search-input" class="field-input overview-search" placeholder="Filter tabs">
-        <button id="overview-add-tab-btn" type="button" class="btn-primary btn-sm">New tab</button>
-        <button id="tab-overview-close-btn" type="button" class="icon-btn-sm overview-close-btn" aria-label="Close overview">&times;</button>
-      </div>
-    </div>
-    <div id="tab-overview-grid" class="tab-overview-grid"></div>
   </div>
 
   <!-- Update Banner -->

@@ -85,7 +85,6 @@
     isolatedEmpty: document.getElementById('isolated-empty'),
     webviewContainer: document.getElementById('webview-container'),
 
-    dockOverviewBtn: document.getElementById('dock-overview-btn'),
     dockBookmarksBtn: document.getElementById('dock-bookmarks-btn'),
     dockHistoryBtn: document.getElementById('dock-history-btn'),
     dockCookiesBtn: document.getElementById('dock-cookies-btn'),
@@ -134,7 +133,6 @@
     menuCommandPaletteBtn: document.getElementById('menu-command-palette-btn'),
     menuNewPilotBtn: document.getElementById('menu-new-pilot-btn'),
     menuFindBtn: document.getElementById('menu-find-btn'),
-    menuTabOverviewBtn: document.getElementById('menu-tab-overview-btn'),
     menuNewEphemeralBtn: document.getElementById('menu-new-ephemeral-btn'),
     menuBookmarksBtn: document.getElementById('menu-bookmarks-btn'),
     menuHistoryBtn: document.getElementById('menu-history-btn'),
@@ -247,13 +245,6 @@
     roleSwitchDesc: document.getElementById('role-switch-desc'),
     roleSwitchLabelOnlyBtn: document.getElementById('role-switch-label-only-btn'),
     roleSwitchIsolateBtn: document.getElementById('role-switch-isolate-btn'),
-
-    tabOverviewOverlay: document.getElementById('tab-overview-overlay'),
-    tabOverviewGrid: document.getElementById('tab-overview-grid'),
-    tabOverviewCount: document.getElementById('tab-overview-count'),
-    overviewSearchInput: document.getElementById('overview-search-input'),
-    overviewAddTabBtn: document.getElementById('overview-add-tab-btn'),
-    tabOverviewCloseBtn: document.getElementById('tab-overview-close-btn'),
 
     updateBanner: document.getElementById('update-banner'),
     updateBannerTitle: document.getElementById('update-banner-title'),

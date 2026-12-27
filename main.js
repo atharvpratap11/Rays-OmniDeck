@@ -231,6 +231,7 @@ function createWindow() {
     height: 920,
     minWidth: 540,
     minHeight: 540,
+    show: false,
     title: 'Rays OmniDeck',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#111112' : '#f6f6f5',
     icon: path.join(__dirname, 'assets', isMac ? 'icon.icns' : (isWin ? 'icon.ico' : 'icon.png')),
@@ -249,6 +250,10 @@ function createWindow() {
       safeDialogs: true,
       backgroundThrottling: true
     }
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
   });
 
   mainWindow.loadFile(INDEX_HTML_PATH);
@@ -520,20 +525,6 @@ handleTrustedIpc('storage:clear', async (_event, wcId, kind) => {
   }
 });
 
-// Lightweight JPEG Thumbnail Capture for Mission Control Overview
-handleTrustedIpc('tab:capture-thumbnail', async (_event, wcId) => {
-  const wc = getGuestWebContents(wcId);
-  if (!wc) return '';
-  try {
-    const img = await wc.capturePage();
-    if (img.isEmpty()) return '';
-    const resized = img.resize({ width: 320, quality: 'good' });
-    return `data:image/jpeg;base64,${resized.toJPEG(62).toString('base64')}`;
-  } catch (_err) {
-    return '';
-  }
-});
-
 handleTrustedIpc('app:open-external', async (_event, targetUrl) => {
   if (!isSafeExternalUrl(targetUrl)) return false;
   try {
@@ -634,6 +625,8 @@ nativeTheme.on('updated', () => {
 // ==========================================================================
 // Auto-Updater Integration (electron-updater -> GitHub Releases)
 // ==========================================================================
+const RELEASES_URL = 'https://github.com/atharvpratap11/Rays-OmniDeck/releases';
+
 function initAutoUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
@@ -652,7 +645,7 @@ function initAutoUpdater() {
 
   autoUpdater.on('checking-for-update', () => mainWindow?.webContents.send('updater:status', { status: 'checking' }));
   autoUpdater.on('update-available', (info) => mainWindow?.webContents.send('updater:status', { status: 'available', version: info.version }));
-  autoUpdater.on('update-not-available', (info) => mainWindow?.webContents.send('updater:status', { status: 'up-to-date', version: info?.version || app.getVersion() }));
+  autoUpdater.on('update-not-available', (info) => mainWindow?.webContents.send('updater:status', { status: 'up-to-date', version: info?.version || APP_VERSION }));
   autoUpdater.on('download-progress', (p) => {
     mainWindow?.webContents.send('updater:progress', {
       percent: Math.round(p.percent),
@@ -663,8 +656,14 @@ function initAutoUpdater() {
   });
   autoUpdater.on('update-downloaded', (info) => mainWindow?.webContents.send('updater:status', { status: 'downloaded', version: info.version }));
   autoUpdater.on('error', (err) => {
-    console.warn('[AutoUpdater] Error:', err.message);
-    mainWindow?.webContents.send('updater:status', { status: 'error', error: err.message });
+    const msg = String(err?.message || err || '');
+    console.warn('[AutoUpdater] Error:', msg);
+    const unsignedMac = /code signature|not signed|shipit|could not find a signed/i.test(msg);
+    mainWindow?.webContents.send('updater:status', {
+      status: 'error',
+      error: msg,
+      manualDownloadUrl: unsignedMac ? RELEASES_URL : undefined
+    });
   });
 }
 
@@ -689,6 +688,7 @@ handleTrustedIpc('updater:check-for-updates', async () => {
 });
 
 handleTrustedIpc('updater:restart-and-install', () => autoUpdater.quitAndInstall());
+handleTrustedIpc('updater:open-releases-page', () => shell.openExternal(RELEASES_URL));
 handleTrustedIpc('updater:get-app-version', () => APP_VERSION);
 
 // App lifecycle

@@ -1,4 +1,4 @@
-/* Rays OmniDeck — Dev Power Panel, Command Palette, Find, Downloads, Overview, TLS & Context Menus */
+/* Rays OmniDeck — Inspector Panel, Command Palette, Find, Downloads, TLS & Context Menus */
 
 (function () {
   const {
@@ -492,66 +492,6 @@
     showToast(`Saved role "${label}"`, 'success');
   }
 
-  /* ================= Tab Overview with Live Thumbnails ================= */
-  async function toggleTabOverview() {
-    if (!dom.tabOverviewOverlay.hidden) {
-      dom.tabOverviewOverlay.hidden = true;
-      return;
-    }
-    const active = window.OmniTabs.getActiveTab();
-    if (active) await window.OmniTabs.captureTabThumbnail(active);
-    dom.overviewSearchInput.value = '';
-    renderTabOverview('');
-    dom.tabOverviewOverlay.hidden = false;
-    dom.overviewSearchInput.focus();
-  }
-
-  function renderTabOverview(query = '') {
-    const q = query.trim().toLowerCase();
-    const list = state.tabs.filter((t) => {
-      if (!q) return true;
-      const roleLabel = window.OmniTabs.getRoleConfig(t.role).label;
-      return `${t.title} ${displayUrl(t.url)} ${roleLabel} ${t.partition}`.toLowerCase().includes(q);
-    });
-    dom.tabOverviewCount.textContent = `${state.tabs.length} Open Tabs`;
-    dom.tabOverviewGrid.innerHTML = '';
-
-    list.forEach((tab) => {
-      const cfg = window.OmniTabs.getRoleConfig(tab.role);
-      const isAct = tab.id === state.activeTabId;
-      const card = document.createElement('div');
-      card.className = `overview-tab-card ${isAct ? 'active-card' : ''}`;
-      card.style.setProperty('--card-role-color', validateHexColor(cfg.color));
-      card.innerHTML = `
-        <div class="overview-card-header">
-          <div class="overview-card-role-tag">
-            <span class="overview-card-role-dot"></span>
-            <span>${escapeHtml(cfg.label)}${tab.pinned ? ' · PIN' : ''}</span>
-          </div>
-          <button type="button" class="entry-delete-btn" aria-label="Close tab">&times;</button>
-        </div>
-        <div class="overview-card-thumb">
-          ${tab.thumbnail ? `<img src="${tab.thumbnail}" alt="">` : `<span>${escapeHtml(tab.isSleeping ? 'SLEEPING' : displayUrl(tab.url))}</span>`}
-        </div>
-        <div>
-          <div class="overview-card-title">${escapeHtml(tab.title || 'rays.foundation')}</div>
-          <div class="overview-card-url">${escapeHtml(displayUrl(tab.url))}</div>
-        </div>
-      `;
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.entry-delete-btn')) {
-          e.stopPropagation();
-          window.OmniTabs.closeTab(tab.id);
-          renderTabOverview(dom.overviewSearchInput.value);
-          return;
-        }
-        window.OmniTabs.activateTab(tab.id);
-        dom.tabOverviewOverlay.hidden = true;
-      });
-      dom.tabOverviewGrid.appendChild(card);
-    });
-  }
-
   /* ================= Command Palette (OS-aware shortcuts + clean URLs) ================= */
   let paletteItems = [];
   let paletteSelectedIdx = 0;
@@ -573,7 +513,6 @@
       { group: 'Workspace', title: 'New sandbox tab', sub: 'Isolated', run: () => window.OmniTabs.createTab({ isolationMode: 'tab', url: DEFAULT_URL }) },
       { group: 'View', title: 'Toggle split view', sub: formatShortcut('⌘⇧S'), run: () => window.OmniTabs.toggleSplitView() },
       { group: 'View', title: 'Toggle responsive viewport', sub: formatShortcut('⌘⇧M'), run: () => window.OmniApp.togglePhoneMode() },
-      { group: 'View', title: 'Overview', sub: formatShortcut('⌘⇧O'), run: () => toggleTabOverview() },
       { group: 'View', title: 'Switch sidebar / top strip', sub: 'Layout', run: () => window.OmniApp.toggleLayout() },
       { group: 'View', title: 'Toggle light / dark appearance', sub: formatShortcut('⌘⇧T'), run: () => window.OmniApp.cycleTheme() },
       { group: 'Tools', title: 'Inspector: Cookies', sub: formatShortcut('⌘⇧C'), run: () => openCookiesModal(active, 'cookies') },
@@ -1027,14 +966,6 @@
       btns[paletteSelectedIdx]?.scrollIntoView({ block: 'nearest' });
     });
 
-    // Overview
-    dom.overviewSearchInput.addEventListener('input', (e) => renderTabOverview(e.target.value));
-    dom.overviewAddTabBtn.addEventListener('click', () => {
-      dom.tabOverviewOverlay.hidden = true;
-      window.OmniTabs.createTab({ url: DEFAULT_URL });
-    });
-    dom.tabOverviewCloseBtn.addEventListener('click', () => { dom.tabOverviewOverlay.hidden = true; });
-
     dom.clearDownloadsBtn.addEventListener('click', async () => {
       const remaining = (await window.omniDeck?.clearDownloads()) || [];
       state.downloads.clear();
@@ -1054,7 +985,6 @@
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!dom.commandPalette.hidden) { closeModal(dom.commandPalette); return; }
-      if (!dom.tabOverviewOverlay.hidden) { dom.tabOverviewOverlay.hidden = true; return; }
       if (!dom.findBar.hidden) { closeFindBar(); return; }
       const openMod = Array.from(document.querySelectorAll('.modal-overlay')).find((m) => !m.hidden);
       if (openMod) { closeModal(openMod); return; }
@@ -1076,7 +1006,6 @@
     loadExtensionsList,
     populateRoleSelector,
     openRoleEditorModal,
-    toggleTabOverview,
     openCommandPalette,
     openFindBar,
     renderDownloads,

@@ -15,7 +15,6 @@
    - Toggleable **vertical sidebar** (default) with **pinned favorites** and **horizontal top tab strip**.
    - **Session Restore on Launch** (opt-in toggle; ephemeral tabs are never persisted).
    - **Command Palette (`Cmd/Ctrl + K`)** across tabs, templates, actions, bookmarks, and `localhost` ports.
-   - **Workspace Tab Overview (`Cmd/Ctrl + Shift + O`)** with live preview thumbnails and search filtering.
    - **Dual-Role Split View (`Cmd/Ctrl + Shift + S` or `Cmd/Ctrl + \`)** with pane selector, swap, and draggable divider.
 3. **Dev Power Panel (`Cmd/Ctrl + Shift + C`)**
    - **Cookies**: search, delete individual cookies, switch isolation mode, clear cache only, or wipe partition storage.

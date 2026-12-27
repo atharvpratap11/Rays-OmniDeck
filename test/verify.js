@@ -215,7 +215,10 @@ assert(Boolean(tracedPathMatch) && indexHtml.includes(tracedPathMatch[1]) && new
 assert(read('src/renderer/tabs.js').includes('isBlankPilot') && read('src/renderer/tabs.js').includes('firstBlankPilotRef'), 'Session restore deduplicates blank Pilot tabs');
 assert(!newtabHtml.includes(':3000') && !newtabHtml.includes(':5173'), 'Home page free of port shortcut clutter');
 assert(!css.includes('--font-mono') && !css.includes('#38bdf8'), 'UI free of monospace robotic fonts and neon cyan');
-assert(css.includes('.pinned-tab-tile') && css.includes('.panel-tabs') && css.includes('.settings-menu') && css.includes('.overview-card-thumb'), 'CSS parity for minimal v2.0 components');
+assert(!indexHtml.includes('tab-overview-overlay') && !allRendererJs.includes('captureTabThumbnail') && !mainJs.includes('tab:capture-thumbnail'), 'Overview feature and capturePage thumbnail overhead removed');
+assert(!read('assets/animated-logo/animated-logo.css').includes('clip-path:') && !read('assets/animated-logo/animated-logo.css').includes('mix-blend-mode:'), 'Splash animation uses pure GPU transform/opacity (zero clip-path/blend-mode lag)');
+assert(mainJs.includes('openReleasesPage') || mainJs.includes('updater:open-releases-page'), 'Auto-updater supports GitHub Releases fallback');
+assert(css.includes('.pinned-tab-tile') && css.includes('.panel-tabs') && css.includes('.settings-menu'), 'CSS parity for minimal v2.0 components');
 
 const pkg = JSON.parse(read('package.json'));
 const electronMajor = parseInt(String(pkg.devDependencies?.electron || '').replace(/[^0-9]/, ''), 10);

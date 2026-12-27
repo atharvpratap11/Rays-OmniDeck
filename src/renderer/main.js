@@ -121,7 +121,6 @@
     dom.addTabBtn.addEventListener('click', () => window.OmniTabs.createTab({ role: 'Pilot', isolationMode: 'pilot', url: DEFAULT_URL }));
     dom.addEphemeralBtn.addEventListener('click', () => window.OmniTabs.createTab({ isolationMode: 'ephemeral', url: DEFAULT_URL }));
 
-    dom.dockOverviewBtn.addEventListener('click', () => window.OmniOverlays.toggleTabOverview());
     dom.dockBookmarksBtn.addEventListener('click', () => {
       window.OmniOverlays.openModal(dom.bookmarksModal);
       window.OmniOverlays.renderBookmarksList();
@@ -223,7 +222,6 @@
     closeAndRun(dom.menuNewPilotBtn, () => window.OmniTabs.createTab({ role: 'Pilot', isolationMode: 'pilot', url: DEFAULT_URL }));
     closeAndRun(dom.menuCommandPaletteBtn, () => window.OmniOverlays.openCommandPalette());
     closeAndRun(dom.menuFindBtn, () => window.OmniOverlays.openFindBar());
-    closeAndRun(dom.menuTabOverviewBtn, () => window.OmniOverlays.toggleTabOverview());
     closeAndRun(dom.menuNewEphemeralBtn, () => window.OmniTabs.createTab({ isolationMode: 'ephemeral', url: DEFAULT_URL }));
     closeAndRun(dom.menuBookmarksBtn, () => {
       window.OmniOverlays.openModal(dom.bookmarksModal);
@@ -417,6 +415,8 @@
         dom.updateRestartBtn.disabled = true;
         dom.updateRestartBtn.textContent = 'Restarting...';
         window.omniDeck?.restartAndInstallUpdate();
+      } else {
+        window.omniDeck?.openReleasesPage?.();
       }
     });
 
@@ -425,7 +425,7 @@
         updateReadyToInstall = false;
         dom.updateBadgeDot.hidden = false;
         dom.updateBannerTitle.textContent = `Downloading v${data.version || ''}`;
-        dom.updateBannerDesc.textContent = 'Fetching update in the background...';
+        dom.updateBannerDesc.textContent = 'Fetching update from GitHub Releases...';
         dom.updateProgressBarWrap.hidden = false;
         dom.updateRestartBtn.hidden = true;
         dom.updateBanner.hidden = false;
@@ -442,10 +442,20 @@
       } else if (data.status === 'up-to-date') {
         window.OmniOverlays.showToast(`Up to date (v${data.version})`, 'success');
       } else if (data.status === 'error') {
-        // Honest error feedback — never claim "Update Available" when offline or 404!
         updateReadyToInstall = false;
-        dom.updateBanner.hidden = true;
-        window.OmniOverlays.showToast('Update check failed (offline or release unavailable)', 'warning');
+        if (data.manualDownloadUrl) {
+          dom.updateBadgeDot.hidden = false;
+          dom.updateBannerTitle.textContent = 'Update available on GitHub';
+          dom.updateBannerDesc.textContent = 'Unsigned macOS builds require downloading the new release manually.';
+          dom.updateProgressBarWrap.hidden = true;
+          dom.updateRestartBtn.textContent = 'Download from GitHub';
+          dom.updateRestartBtn.disabled = false;
+          dom.updateRestartBtn.hidden = false;
+          dom.updateBanner.hidden = false;
+        } else {
+          dom.updateBanner.hidden = true;
+          window.OmniOverlays.showToast('Update check failed (offline or release unavailable)', 'warning');
+        }
       }
     });
 
@@ -489,7 +499,6 @@
     api.onToggleSidebar(() => toggleSidebar());
     api.onTogglePhone(() => togglePhoneMode());
     api.onToggleTheme(() => cycleTheme());
-    api.onToggleTabOverview(() => window.OmniOverlays.toggleTabOverview());
     api.onGoHome(() => window.OmniTabs.getActiveTab()?.webview?.loadURL(DEFAULT_URL));
     api.onBookmarkTab(() => window.OmniOverlays.toggleBookmarkActiveTab());
     api.onToggleBookmarks(() => {
@@ -575,28 +584,18 @@
       splash.classList.add('dismissed');
       window.removeEventListener('keydown', dismiss);
       splash.removeEventListener('click', dismiss);
-      setTimeout(() => splash.remove(), 460);
+      setTimeout(() => splash.remove(), 380);
     };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     splash.addEventListener('click', dismiss);
     window.addEventListener('keydown', dismiss, { once: true });
-    setTimeout(dismiss, reduced ? 200 : 1750);
+    setTimeout(dismiss, reduced ? 160 : 1120);
   }
 
   async function init() {
     initBootSplash();
     const platform = window.omniDeck?.platform || 'darwin';
     document.body.classList.add(`platform-${platform}`);
-
-    if (window.omniDeck?.getWindowInfo) {
-      window.omniDeck.getWindowInfo().then((info) => {
-        if (info?.isFullScreen) document.body.classList.add('is-fullscreen');
-      }).catch(() => {});
-    }
-    if (window.omniDeck?.getUserAgent) {
-      state.desktopUA = await window.omniDeck.getUserAgent().catch(() => '');
-      state.mobileUA = await window.omniDeck.getMobileUserAgent().catch(() => '');
-    }
 
     dom.menuAutosleepBtn.setAttribute('aria-checked', String(state.autoSleepEnabled));
     dom.autosleepStateLabel.textContent = state.autoSleepEnabled ? 'On' : 'Off';
@@ -615,7 +614,6 @@
     }
 
     applyLayout();
-    await applyThemeMode(state.themeMode || 'auto', false);
     window.OmniOverlays.populateRoleSelector('RoleA');
     bindToolbarEvents();
     window.OmniTabs.initSplitControls();
@@ -625,8 +623,18 @@
     bindAutoUpdater();
     bindIpcShortcuts();
 
+    // Hydrate theme + platform metadata in parallel without blocking initial tab mount
+    Promise.all([
+      window.omniDeck?.getWindowInfo?.().then((info) => {
+        if (info?.isFullScreen) document.body.classList.add('is-fullscreen');
+      }).catch(() => {}),
+      window.omniDeck?.getUserAgent?.().then((ua) => { state.desktopUA = ua || ''; }).catch(() => {}),
+      window.omniDeck?.getMobileUserAgent?.().then((ua) => { state.mobileUA = ua || ''; }).catch(() => {}),
+      applyThemeMode(state.themeMode || 'auto', false).catch(() => {})
+    ]).catch(() => {});
+
     window.OmniTabs.restoreSessionOrDefault();
-    window.OmniTabs.startAutoSleepLoop();
+    setTimeout(() => window.OmniTabs.startAutoSleepLoop(), 4000);
   }
 
   window.OmniApp = {

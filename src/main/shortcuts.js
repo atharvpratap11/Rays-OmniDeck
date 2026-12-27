@@ -70,8 +70,6 @@ function handleShortcutInput(input, event, mainWindow) {
   if (mod && !input.alt && input.shift && key === 'm') return send('shortcut:toggle-phone');
   // Toggle Theme: Cmd/Ctrl+Shift+T
   if (mod && !input.alt && input.shift && key === 't') return send('shortcut:toggle-theme');
-  // Toggle Tab Overview: Cmd/Ctrl+Shift+O
-  if (mod && !input.alt && input.shift && key === 'o') return send('shortcut:toggle-tab-overview');
   // Go Home: Cmd/Ctrl+Shift+H (leaves macOS Cmd+H free for Hide App!)
   if (mod && !input.alt && input.shift && key === 'h') return send('shortcut:go-home');
   // Bookmark Active Tab: Cmd/Ctrl+D
@@ -104,7 +102,6 @@ function buildTabsSubmenu(openTabs, getMainWindow) {
     { label: 'Switch to Pilot Workspace', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('shortcut:switch-pilot') },
     { label: 'Close Active Tab', accelerator: 'CmdOrCtrl+W', click: () => send('shortcut:close-tab') },
     { label: 'Command Palette', accelerator: 'CmdOrCtrl+K', click: () => send('shortcut:command-palette') },
-    { label: 'Tab Overview', accelerator: 'CmdOrCtrl+Shift+O', click: () => send('shortcut:toggle-tab-overview') },
     { type: 'separator' },
     { label: 'Select Next Tab', accelerator: 'Ctrl+Tab', click: () => send('shortcut:navigate-tab', 1) },
     { label: 'Select Previous Tab', accelerator: 'Ctrl+Shift+Tab', click: () => send('shortcut:navigate-tab', -1) }

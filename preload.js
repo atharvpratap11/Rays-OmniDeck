@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld('omniDeck', {
   removeCookie: (partition, url, name) => ipcRenderer.invoke('session:remove-cookie', partition, url, name),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
 
-  // Developer Power Tools: Custom Headers, Network Throttling, WebStorage, Thumbnails
+  // Developer Power Tools: Custom Headers, Network Throttling, WebStorage
   getPartitionHeaders: (partition) => ipcRenderer.invoke('headers:get', partition),
   setPartitionHeaders: (partition, list) => ipcRenderer.invoke('headers:set', partition, list),
   getNetworkPresets: () => ipcRenderer.invoke('network:presets'),
@@ -30,7 +30,6 @@ contextBridge.exposeInMainWorld('omniDeck', {
   dumpStorage: (wcId) => ipcRenderer.invoke('storage:dump', wcId),
   removeStorageKey: (wcId, kind, key) => ipcRenderer.invoke('storage:remove-key', wcId, kind, key),
   clearStorage: (wcId, kind) => ipcRenderer.invoke('storage:clear', wcId, kind),
-  captureThumbnail: (wcId) => ipcRenderer.invoke('tab:capture-thumbnail', wcId),
 
   // Real TLS certificate inspection, extensions, search suggestions & dynamic menu
   getCertificateInfo: (url) => ipcRenderer.invoke('security:get-cert-info', url),
@@ -56,6 +55,7 @@ contextBridge.exposeInMainWorld('omniDeck', {
   // Auto-Updater
   checkForUpdates: () => ipcRenderer.invoke('updater:check-for-updates'),
   restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restart-and-install'),
+  openReleasesPage: () => ipcRenderer.invoke('updater:open-releases-page'),
   getAppVersion: () => ipcRenderer.invoke('updater:get-app-version'),
   onUpdaterStatus: (cb) => on('updater:status', cb),
   onUpdaterProgress: (cb) => on('updater:progress', cb),
@@ -78,7 +78,6 @@ contextBridge.exposeInMainWorld('omniDeck', {
   onToggleSidebar: (cb) => on('shortcut:toggle-sidebar', cb),
   onTogglePhone: (cb) => on('shortcut:toggle-phone', cb),
   onToggleTheme: (cb) => on('shortcut:toggle-theme', cb),
-  onToggleTabOverview: (cb) => on('shortcut:toggle-tab-overview', cb),
   onGoHome: (cb) => on('shortcut:go-home', cb),
   onBookmarkTab: (cb) => on('shortcut:bookmark-tab', cb),
   onToggleBookmarks: (cb) => on('shortcut:toggle-bookmarks', cb),
