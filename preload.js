@@ -1,32 +1,38 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('abhiSandbox', {
+const on = (channel, callback) => {
+  const listener = (_event, ...args) => callback(...args);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+};
+
+contextBridge.exposeInMainWorld('omniDeck', {
+  // Platform & runtime info
+  platform: process.platform,
+  getWindowInfo: () => ipcRenderer.invoke('window:get-info'),
+  getUserAgent: () => ipcRenderer.invoke('system:get-user-agent'),
+  getMobileUserAgent: () => ipcRenderer.invoke('system:get-mobile-user-agent'),
+  onFullscreenChanged: (cb) => on('window:fullscreen-changed', cb),
+  onDeepLink: (cb) => on('app:deep-link', cb),
+
   // Session & partition management
   clearPartition: (partition) => ipcRenderer.invoke('session:clear-partition', partition),
+  clearCacheOnly: (partition) => ipcRenderer.invoke('session:clear-cache-only', partition),
   getPartitionCookies: (partition) => ipcRenderer.invoke('session:get-partition-cookies', partition),
+  removeCookie: (partition, url, name) => ipcRenderer.invoke('session:remove-cookie', partition, url, name),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
 
-  // Comprehensive Shortcut & Menu Action Listeners
-  onNewTab: (callback) => ipcRenderer.on('shortcut:new-tab', () => callback()),
-  onCloseTab: (callback) => ipcRenderer.on('shortcut:close-tab', () => callback()),
-  onReloadTab: (callback) => ipcRenderer.on('shortcut:reload-tab', (_e, data) => callback(data)),
-  onFocusUrl: (callback) => ipcRenderer.on('shortcut:focus-url', () => callback()),
-  onGoBack: (callback) => ipcRenderer.on('shortcut:go-back', () => callback()),
-  onGoForward: (callback) => ipcRenderer.on('shortcut:go-forward', () => callback()),
-  onSwitchTab: (callback) => ipcRenderer.on('shortcut:switch-tab', (_e, index) => callback(index)),
-  onNavigateTab: (callback) => ipcRenderer.on('shortcut:navigate-tab', (_e, dir) => callback(dir)),
-  onToggleSplit: (callback) => ipcRenderer.on('shortcut:toggle-split', () => callback()),
-  onTogglePhone: (callback) => ipcRenderer.on('shortcut:toggle-phone', () => callback()),
-  onToggleTheme: (callback) => ipcRenderer.on('shortcut:toggle-theme', () => callback()),
-  onInspectTab: (callback) => ipcRenderer.on('shortcut:inspect-tab', () => callback()),
-  onInspectCookies: (callback) => ipcRenderer.on('shortcut:inspect-cookies', () => callback()),
-  onGoHome: (callback) => ipcRenderer.on('shortcut:go-home', () => callback()),
-  onToggleHistory: (callback) => ipcRenderer.on('shortcut:toggle-history', () => callback()),
-  onToggleBookmarks: (callback) => ipcRenderer.on('shortcut:toggle-bookmarks', () => callback()),
-  onToggleTabOverview: (callback) => ipcRenderer.on('shortcut:toggle-tab-overview', () => callback()),
-  onOpenUrlTab: (callback) => ipcRenderer.on('shortcut:open-url-tab', (_e, url) => callback(url)),
+  // Developer Power Tools: Custom Headers, Network Throttling, WebStorage, Thumbnails
+  getPartitionHeaders: (partition) => ipcRenderer.invoke('headers:get', partition),
+  setPartitionHeaders: (partition, list) => ipcRenderer.invoke('headers:set', partition, list),
+  getNetworkPresets: () => ipcRenderer.invoke('network:presets'),
+  setNetworkProfile: (wcId, profileKey) => ipcRenderer.invoke('network:set-profile', wcId, profileKey),
+  dumpStorage: (wcId) => ipcRenderer.invoke('storage:dump', wcId),
+  removeStorageKey: (wcId, kind, key) => ipcRenderer.invoke('storage:remove-key', wcId, kind, key),
+  clearStorage: (wcId, kind) => ipcRenderer.invoke('storage:clear', wcId, kind),
+  captureThumbnail: (wcId) => ipcRenderer.invoke('tab:capture-thumbnail', wcId),
 
-  // Certificate, Extensions, Search & Dynamic Menu IPC
+  // Real TLS certificate inspection, extensions, search suggestions & dynamic menu
   getCertificateInfo: (url) => ipcRenderer.invoke('security:get-cert-info', url),
   loadExtension: () => ipcRenderer.invoke('extensions:load-unpacked'),
   listExtensions: () => ipcRenderer.invoke('extensions:list'),
@@ -34,29 +40,51 @@ contextBridge.exposeInMainWorld('abhiSandbox', {
   getSearchSuggestions: (query) => ipcRenderer.invoke('search:suggestions', query),
   updateOpenTabsMenu: (tabs) => ipcRenderer.invoke('menu:update-tabs', tabs),
 
-  // Backward compatibility aliases
-  onMenuNewTab: (callback) => ipcRenderer.on('shortcut:new-tab', () => callback()),
-  onMenuCloseTab: (callback) => ipcRenderer.on('shortcut:close-tab', () => callback()),
-  onMenuQuickLaunch: (callback) => ipcRenderer.on('menu:quick-launch', (_event, role) => callback(role)),
-  onMenuToggleSplit: (callback) => ipcRenderer.on('shortcut:toggle-split', () => callback()),
-  onMenuToggleTheme: (callback) => ipcRenderer.on('shortcut:toggle-theme', () => callback()),
-  onMenuInspectTab: (callback) => ipcRenderer.on('shortcut:inspect-tab', () => callback()),
+  // Downloads
+  listDownloads: () => ipcRenderer.invoke('downloads:list'),
+  cancelDownload: (id) => ipcRenderer.invoke('downloads:cancel', id),
+  openDownload: (id) => ipcRenderer.invoke('downloads:open', id),
+  showDownloadInFolder: (id) => ipcRenderer.invoke('downloads:show', id),
+  clearDownloads: () => ipcRenderer.invoke('downloads:clear'),
+  onDownloadUpdated: (cb) => on('downloads:updated', cb),
 
-  // System Theme Synchronization
+  // Theme sync
   setThemeSource: (source) => ipcRenderer.invoke('theme:set-source', source),
   getThemeInfo: () => ipcRenderer.invoke('theme:get-info'),
-  onSystemThemeChanged: (callback) => ipcRenderer.on('system:theme-changed', (_event, data) => callback(data)),
-
-  // Window and Platform Info
-  platform: process.platform,
-  getWindowInfo: () => ipcRenderer.invoke('window:get-info'),
-  getUserAgent: () => ipcRenderer.invoke('system:get-user-agent'),
-  onFullscreenChanged: (callback) => ipcRenderer.on('window:fullscreen-changed', (_event, isFullScreen) => callback(isFullScreen)),
+  onSystemThemeChanged: (cb) => on('system:theme-changed', cb),
 
   // Auto-Updater
   checkForUpdates: () => ipcRenderer.invoke('updater:check-for-updates'),
   restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restart-and-install'),
   getAppVersion: () => ipcRenderer.invoke('updater:get-app-version'),
-  onUpdaterStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data)),
-  onUpdaterProgress: (callback) => ipcRenderer.on('updater:progress', (_event, data) => callback(data))
+  onUpdaterStatus: (cb) => on('updater:status', cb),
+  onUpdaterProgress: (cb) => on('updater:progress', cb),
+
+  // Authoritative keyboard & menu shortcut listeners
+  onCommandPalette: (cb) => on('shortcut:command-palette', cb),
+  onSwitchPilot: (cb) => on('shortcut:switch-pilot', cb),
+  onFindInPage: (cb) => on('shortcut:find-in-page', cb),
+  onNewTab: (cb) => on('shortcut:new-tab', cb),
+  onNewEphemeralTab: (cb) => on('shortcut:new-ephemeral-tab', cb),
+  onCloseTab: (cb) => on('shortcut:close-tab', cb),
+  onReloadTab: (cb) => on('shortcut:reload-tab', cb),
+  onFocusUrl: (cb) => on('shortcut:focus-url', cb),
+  onGoBack: (cb) => on('shortcut:go-back', cb),
+  onGoForward: (cb) => on('shortcut:go-forward', cb),
+  onZoom: (cb) => on('shortcut:zoom', cb),
+  onSwitchTab: (cb) => on('shortcut:switch-tab', cb),
+  onNavigateTab: (cb) => on('shortcut:navigate-tab', cb),
+  onToggleSplit: (cb) => on('shortcut:toggle-split', cb),
+  onToggleSidebar: (cb) => on('shortcut:toggle-sidebar', cb),
+  onTogglePhone: (cb) => on('shortcut:toggle-phone', cb),
+  onToggleTheme: (cb) => on('shortcut:toggle-theme', cb),
+  onToggleTabOverview: (cb) => on('shortcut:toggle-tab-overview', cb),
+  onGoHome: (cb) => on('shortcut:go-home', cb),
+  onBookmarkTab: (cb) => on('shortcut:bookmark-tab', cb),
+  onToggleBookmarks: (cb) => on('shortcut:toggle-bookmarks', cb),
+  onToggleHistory: (cb) => on('shortcut:toggle-history', cb),
+  onToggleDownloads: (cb) => on('shortcut:toggle-downloads', cb),
+  onInspectTab: (cb) => on('shortcut:inspect-tab', cb),
+  onInspectCookies: (cb) => on('shortcut:inspect-cookies', cb),
+  onOpenUrlTab: (cb) => on('shortcut:open-url-tab', cb)
 });

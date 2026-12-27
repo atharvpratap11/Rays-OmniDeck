@@ -3,690 +3,723 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https:; font-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https:; font-src 'self' data:; object-src 'none'; base-uri 'self';">
   <title>Rays OmniDeck</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div id="app">
-    <!-- Top Row: Tab Strip with Native macOS Traffic Light Spacing -->
-    <div class="tab-strip-container">
-      <div id="tab-list" class="tab-list">
-        <!-- Tabs rendered dynamically with drag-and-drop -->
-      </div>
-
-      <!-- Quick Add Tab Button & Dropdown -->
-      <div class="tab-add-container">
-        <button id="add-tab-btn" class="tab-add-btn" title="New Tab (Instant)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
+<body class="layout-sidebar">
+  <div id="app" class="app-shell">
+    <!-- Calm Minimal Sidebar with Pilot (Main) & Isolated Workspaces -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspaces and tabs">
+      <div class="sidebar-top-drag">
+        <div class="brand-chip">
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 6C19.5 6 9.8 14.3 7.6 25.4c3.9-6.2 10.7-10.2 18.6-10.2 8.2 0 13.8 4.4 17.8 9.2 3.1 3.7 6.8 6.9 12.4 7.6C56.4 17.6 45.5 6 32 6Z" fill="currentColor"/>
+            <path d="M32 58c12.5 0 22.2-8.3 24.4-19.4-3.9 6.2-10.7 10.2-18.6 10.2-8.2 0-13.8-4.4-17.8-9.2-3.1-3.7-6.8-6.9-12.4-7.6C7.6 46.4 18.5 58 32 58Z" fill="currentColor"/>
+            <circle cx="32" cy="32" r="4.5" fill="currentColor" opacity="0.45"/>
           </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Second Row: Minimal Dedicated Navigation Toolbar -->
-    <div id="toolbar" class="toolbar-container">
-      <!-- Navigation Controls -->
-      <div class="nav-buttons">
-        <button id="nav-back-btn" class="nav-btn" title="Back [Cmd+[]" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-        </button>
-        <button id="nav-forward-btn" class="nav-btn" title="Forward [Cmd+]]" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
-        <button id="nav-reload-btn" class="nav-btn" title="Reload Tab [Cmd+R]">
-          <svg id="reload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 4v6h-6"/>
-            <path d="M1 20v-6h6"/>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-          </svg>
-          <svg id="stop-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-        <button id="nav-home-btn" class="nav-btn" title="Home [Cmd+H]">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Address / Search Bar -->
-      <form id="address-form" class="address-bar-wrapper">
-        <button type="button" id="security-badge-btn" class="url-security-icon" title="View Site Security & SSL Certificate">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </button>
-        <input 
-          type="text" 
-          id="address-input" 
-          class="address-input" 
-          placeholder="Enter URL (e.g. localhost:3000 or abhi.health)... [Cmd+L]" 
-          autocomplete="off" 
-          spellcheck="false"
-        >
-        <button type="button" id="bookmark-star-btn" class="url-action-btn url-bookmark-btn" title="Universal Bookmark this tab [Cmd+B]">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-        </button>
-        <button type="submit" class="url-submit-btn" title="Go [Enter]">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
-
-        <!-- Search Suggestions Dropdown -->
-        <div id="search-suggestions-dropdown" class="search-suggestions-dropdown" style="display: none;"></div>
-
-        <!-- SSL Certificate Popover -->
-        <div id="ssl-cert-popover" class="ssl-cert-popover" style="display: none;"></div>
-      </form>
-
-      <!-- Role Selector Pill (Concise Role A ✎) -->
-      <div id="role-select-wrapper" class="role-select-wrapper" title="Change Role Persona [Click to switch]">
-        <span id="role-select-dot" class="role-select-dot"></span>
-        <span id="role-select-label" class="role-select-label">Role A</span>
-        <select id="role-selector" class="role-select" aria-label="Select Persona Role">
-          <option value="RoleA">Role A</option>
-          <option value="RoleB">Role B</option>
-          <option value="RoleC">Role C</option>
-          <option value="RoleD">Role D</option>
-          <option value="RoleE">Role E</option>
-          <option value="RoleF">Role F</option>
-          <option value="__NEW_ROLE__">+ New Custom Role...</option>
-        </select>
-        <button id="edit-role-btn" class="role-edit-btn" title="Edit this role's name & color">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Unified Actions: Pinned Tools, Gemini AI & Chrome-Style 3-Dot Menu -->
-      <div class="toolbar-actions">
-        <!-- Container for User Pinned Quick-Access Tools -->
-        <div id="toolbar-pinned-tools" class="toolbar-pinned-tools"></div>
-        <!-- Gemini AI Redirection Button (Dedicated Isolated Gemini Persona) -->
-        <button id="gemini-btn" class="icon-action-btn gemini-btn-sparkle" title="Open Google Gemini in Isolated Tab">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-            <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" fill="url(#gemini-grad)" stroke="url(#gemini-grad)" stroke-width="1.2"/>
-            <defs>
-              <linearGradient id="gemini-grad" x1="3" y1="2" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#38bdf8"/>
-                <stop offset="0.5" stop-color="#818cf8"/>
-                <stop offset="1" stop-color="#c084fc"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </button>
-
-        <!-- Chrome-style 3-Dot Overflow Menu Button -->
-        <div class="menu-dropdown-container">
-          <button id="more-menu-btn" class="icon-action-btn" title="More Options & Tools">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <circle cx="12" cy="5" r="2"/>
-              <circle cx="12" cy="12" r="2"/>
-              <circle cx="12" cy="19" r="2"/>
-            </svg>
-            <span id="update-badge-dot" class="update-badge-dot" style="display: none;"></span>
-          </button>
-
-          <!-- 3-Dot Dropdown Menu Card -->
-          <div id="more-menu-dropdown" class="more-menu-dropdown" style="display: none;">
-            <div class="menu-item" id="menu-tab-overview-btn" data-tool-id="tab-overview">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="7" height="7" rx="1"/>
-                <rect x="14" y="3" width="7" height="7" rx="1"/>
-                <rect x="14" y="14" width="7" height="7" rx="1"/>
-                <rect x="3" y="14" width="7" height="7" rx="1"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Tab Overview</span>
-                <span class="menu-item-shortcut">Ctrl+Tab</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="tab-overview" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-item" id="menu-bookmarks-btn" data-tool-id="bookmarks">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Universal Bookmarks</span>
-                <span class="menu-item-shortcut">Cmd+B</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="bookmarks" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-item" id="menu-history-btn" data-tool-id="history">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">History</span>
-                <span class="menu-item-shortcut">Cmd+Y</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="history" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-divider"></div>
-
-            <div class="menu-item" id="menu-phone-mode-btn" data-tool-id="phone-mode">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="6" y="2" width="12" height="20" rx="3" ry="3"/>
-                <line x1="11" y1="18" x2="13" y2="18"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Device Viewport</span>
-                <span class="menu-item-shortcut">Cmd+Shift+M</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="phone-mode" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-item" id="menu-split-view-btn" data-tool-id="split-view">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <line x1="12" y1="3" x2="12" y2="21"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Side-by-Side Dual View</span>
-                <span class="menu-item-shortcut">Cmd+Shift+S</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="split-view" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-divider"></div>
-
-            <div class="menu-item" id="menu-extensions-btn" data-tool-id="extensions">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
-                <line x1="16" y1="8" x2="2" y2="22"/>
-                <line x1="17.5" y1="15" x2="9" y2="15"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Universal Extensions</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="extensions" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-item" id="menu-inspect-cookies-btn" data-tool-id="inspect-cookies">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
-                <path d="M2 12h20"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Inspect Partition Cookies</span>
-                <span class="menu-item-shortcut">Cmd+Shift+C</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="inspect-cookies" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-item" id="menu-devtools-btn" data-tool-id="devtools">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="16 18 22 12 16 6"/>
-                <polyline points="8 6 2 12 8 18"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Developer Tools</span>
-                <span class="menu-item-shortcut">F12</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="devtools" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <div class="menu-divider"></div>
-
-            <div class="menu-item" id="menu-theme-toggle-btn" data-tool-id="theme-toggle">
-              <svg id="theme-sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="5"/>
-                <line x1="12" y1="1" x2="12" y2="3"/>
-                <line x1="12" y1="21" x2="12" y2="23"/>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                <line x1="1" y1="12" x2="3" y2="12"/>
-                <line x1="21" y1="12" x2="23" y2="12"/>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-              </svg>
-              <svg id="theme-moon-icon" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label" id="menu-theme-label">Switch to Light Mode</span>
-                <span class="menu-item-shortcut">Cmd+Shift+T</span>
-              </div>
-              <button class="menu-item-pin-btn" title="Pin to toolbar" data-pin-id="theme-toggle" type="button">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-2-7V4h1V2H6v2h1v6l-2 7z"/></svg>
-              </button>
-            </div>
-
-            <!-- Ecosystem Suite Section with 'Soon' Badges -->
-            <div class="menu-divider"></div>
-            <div class="menu-section-header">Upcoming Ecosystem</div>
-
-            <div class="menu-item menu-item-soon" id="menu-rays-vault-btn" title="Rays Vault: Built-in Encrypted Password & Credential Management">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                <circle cx="12" cy="16" r="1.5"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Rays Vault <span class="menu-sublabel">(Password Management)</span></span>
-                <span class="badge-soon">Soon</span>
-              </div>
-            </div>
-
-            <div class="menu-item menu-item-soon" id="menu-rays-blue-btn" title="Rays Blue: Direct WebRTC P2P File & Data Sharing">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-                <polyline points="16 6 12 2 8 6"/>
-                <line x1="12" y1="2" x2="12" y2="15"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Rays Blue <span class="menu-sublabel">(WebRTC File Sharing)</span></span>
-                <span class="badge-soon">Soon</span>
-              </div>
-            </div>
-
-            <div class="menu-item menu-item-soon" id="menu-rays-app-btn" title="Rays App: Secure Peer Messaging & Collaboration Platform">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Rays App <span class="menu-sublabel">(Messaging App)</span></span>
-                <span class="badge-soon">Soon</span>
-              </div>
-            </div>
-
-            <div class="menu-divider"></div>
-
-            <div class="menu-item" id="menu-check-updates-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-              <div class="menu-item-text">
-                <span class="menu-item-label">Check for Updates</span>
-              </div>
-            </div>
-          </div>
+          <span class="brand-name">OmniDeck</span>
         </div>
-
-        <!-- Hidden legacy button elements for test & shortcut backward-compatibility -->
-        <div style="display: none !important;">
-          <button id="phone-mode-btn"></button>
-          <button id="split-view-btn"></button>
-          <button id="extensions-btn"></button>
-          <button id="inspect-cookies-btn"></button>
-          <button id="devtools-btn"></button>
-          <button id="theme-toggle-btn"></button>
-          <button id="check-updates-btn"></button>
-        </div>
-      </div>
-
-      <!-- Loading Progress Bar -->
-      <div id="loading-bar" class="loading-bar"></div>
-    </div>
-
-    <!-- Device Portview Controller Toolbar -->
-    <div id="device-toolbar" class="device-toolbar" style="display: none;">
-      <div class="device-toolbar-left">
-        <span class="device-toolbar-label">Device:</span>
-        <select id="device-preset-select" class="device-preset-select">
-          <optgroup label="Apple iPhone">
-            <option value="iphone-16-pro-max" data-w="430" data-h="932">iPhone 16 / 15 Pro Max (430 × 932)</option>
-            <option value="iphone-16" data-w="393" data-h="852" selected>iPhone 16 / 15 / 14 (393 × 852)</option>
-            <option value="iphone-13-mini" data-w="375" data-h="812">iPhone 13 mini / X (375 × 812)</option>
-            <option value="iphone-se" data-w="375" data-h="667">iPhone SE (375 × 667)</option>
-          </optgroup>
-          <optgroup label="Samsung Flagships">
-            <option value="samsung-s24-ultra" data-w="412" data-h="915">Galaxy S24 / S23 Ultra (412 × 915)</option>
-            <option value="samsung-s24" data-w="360" data-h="780">Galaxy S24 / S23 (360 × 780)</option>
-            <option value="samsung-fold-cover" data-w="344" data-h="882">Galaxy Z Fold (Cover: 344 × 882)</option>
-            <option value="samsung-fold-inner" data-w="829" data-h="700">Galaxy Z Fold (Inner: 829 × 700)</option>
-          </optgroup>
-          <optgroup label="Tablets (Vertical & Horizontal)">
-            <option value="ipad-pro-11-v" data-w="834" data-h="1194">iPad Pro 11" Vertical (834 × 1194)</option>
-            <option value="ipad-pro-11-h" data-w="1194" data-h="834">iPad Pro 11" Horizontal (1194 × 834)</option>
-            <option value="ipad-mini-v" data-w="744" data-h="1133">iPad Mini Vertical (744 × 1133)</option>
-            <option value="ipad-mini-h" data-w="1133" data-h="744">iPad Mini Horizontal (1133 × 744)</option>
-            <option value="galaxy-tab-v" data-w="800" data-h="1280">Galaxy Tab S9 Vertical (800 × 1280)</option>
-            <option value="galaxy-tab-h" data-w="1280" data-h="800">Galaxy Tab S9 Horizontal (1280 × 800)</option>
-          </optgroup>
-          <optgroup label="Custom Resizing">
-            <option value="custom" data-w="custom">Custom Drag & Stretch</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="device-toolbar-center">
-        <span id="device-dimension-badge" class="device-dimension-badge">393 × 852 px</span>
-        <button id="device-rotate-btn" class="device-action-btn" title="Rotate Orientation (Portrait / Landscape)">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-          </svg>
-          <span>Rotate</span>
-        </button>
-      </div>
-
-      <div class="device-toolbar-right">
-        <button id="device-reset-btn" class="device-action-btn" title="Reset to Default Phone Size (393 × 852 px)">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-          <span>Reset</span>
-        </button>
-        <button id="device-fit-btn" class="device-action-btn" title="Fit to Available Window">Fit</button>
-        <button id="device-close-btn" class="device-action-btn close" title="Exit Device Viewport">&times; Exit</button>
-      </div>
-    </div>
-
-    <!-- Webview Host Container -->
-    <main id="webview-container">
-      <div id="device-resizer-left" class="device-resizer resizer-left" title="Drag to stretch viewport width" style="display: none !important;">
-        <div class="resizer-handle-pill"></div>
-      </div>
-      <div class="split-indicator-banner">
-        <span>◫ Dual Role Testing Active</span>
-      </div>
-      <div id="device-resizer-right" class="device-resizer resizer-right" title="Drag to stretch viewport width" style="display: none;">
-        <div class="resizer-handle-pill"></div>
-      </div>
-    </main>
-  </div>
-
-  <!-- Universal Extensions Modal -->
-  <div id="extensions-modal" class="modal-overlay">
-    <div class="modal-card" style="width: 520px;">
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
-            <line x1="16" y1="8" x2="2" y2="22"/>
-          </svg>
-          <span>Universal Extensions</span>
-        </div>
-        <button class="modal-close-btn" data-close="extensions-modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-bottom: 12px;">
-          <div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 4px;">Universal Browser Extension Engine</div>
-          <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">Extensions loaded here apply universally across all tabs, windows, and isolated role sessions.</p>
-        </div>
-        
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Installed Extensions</span>
-          <button id="load-unpacked-ext-btn" class="modal-btn" style="background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); padding: 5px 12px; font-size: 11px;">+ Load Unpacked Extension</button>
-        </div>
-
-        <div id="extensions-list" class="extensions-list" style="max-height: 220px; overflow-y: auto;">
-          <div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 20px;">No custom extensions loaded yet. Click "+ Load Unpacked Extension" to install Chrome extension folders.</div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-btn" data-close="extensions-modal">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Universal Bookmarks Modal -->
-  <div id="bookmarks-modal" class="modal-overlay">
-    <div class="modal-card" style="width: 520px;">
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-          <span>Universal Bookmarks</span>
-        </div>
-        <button class="modal-close-btn" data-close="bookmarks-modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Universal Bookmarks: Any URL bookmarked from any role tab appears here and opens in your active tab.</p>
-        <div style="margin-bottom: 12px;">
-          <input type="text" id="bookmarks-search-input" class="address-input" style="width: 100%; height: 34px; padding: 0 10px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md);" placeholder="Search saved bookmarks...">
-        </div>
-        <div id="bookmarks-list" class="bookmarks-list" style="max-height: 260px; overflow-y: auto;"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-btn" data-close="bookmarks-modal">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Browsing History Modal -->
-  <div id="history-modal" class="modal-overlay">
-    <div class="modal-card" style="width: 560px;">
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          <span>Browsing History</span>
-        </div>
-        <button class="modal-close-btn" data-close="history-modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center;">
-          <input type="text" id="history-search-input" class="address-input" style="flex: 1; height: 34px; padding: 0 10px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md);" placeholder="Search history by title, URL or role...">
-          <button id="clear-history-btn" class="modal-btn danger" style="padding: 5px 12px; font-size: 11px;">Clear History</button>
-        </div>
-        <div id="history-list" class="history-list" style="max-height: 280px; overflow-y: auto;"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="modal-btn" data-close="history-modal">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cookie Inspector Modal -->
-  <div id="cookie-modal" class="modal-overlay">
-    <div class="modal-card" style="width: 540px;">
-      <div class="modal-header">
-        <div class="modal-title">
-          <span>Partition Cookies</span>
-        </div>
-        <button class="modal-close-btn" data-close="cookie-modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span id="cookie-partition-label" style="font-family: monospace; font-size: 12px; color: var(--brand-primary);"></span>
-          <span id="cookie-count-label" style="font-size: 11px; color: var(--text-muted);"></span>
-        </div>
-        <div id="cookie-list" class="cookie-list"></div>
-      </div>
-      <div class="modal-footer">
-        <button id="modal-clear-cookie-btn" class="modal-btn danger">Clear This Partition</button>
-        <button class="modal-btn" data-close="cookie-modal">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Role Editor / Creation Modal -->
-  <div id="role-modal" class="modal-overlay">
-    <div class="modal-card" style="width: 440px;">
-      <div class="modal-header">
-        <div class="modal-title">
-          <span>Custom Role Persona</span>
-        </div>
-        <button class="modal-close-btn" data-close="role-modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin-bottom: 12px; font-size: 12px; color: var(--text-muted);">Configure custom testing personas for healthcare, SaaS, fintech, or multi-tenant platforms (e.g., Buyer, Seller, Workspace Owner, Editor).</p>
-        
-        <label style="display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; color: var(--text-muted);">Role Name</label>
-        <input type="text" id="role-name-input" class="address-input" style="width: 100%; height: 34px; padding: 0 10px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 14px;" placeholder="e.g. Org Admin, Tenant Manager, Buyer...">
-        
-        <label style="display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; color: var(--text-muted);">Role Tag Color</label>
-        <div id="role-color-palette" style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px;">
-          <!-- Color circles generated in JS or static -->
-          <button type="button" class="color-choice active" data-color="#10b981" style="background: #10b981;"></button>
-          <button type="button" class="color-choice" data-color="#0ea5e9" style="background: #0ea5e9;"></button>
-          <button type="button" class="color-choice" data-color="#3b82f6" style="background: #3b82f6;"></button>
-          <button type="button" class="color-choice" data-color="#8b5cf6" style="background: #8b5cf6;"></button>
-          <button type="button" class="color-choice" data-color="#ec4899" style="background: #ec4899;"></button>
-          <button type="button" class="color-choice" data-color="#f59e0b" style="background: #f59e0b;"></button>
-          <button type="button" class="color-choice" data-color="#ef4444" style="background: #ef4444;"></button>
-          <button type="button" class="color-choice" data-color="#06b6d4" style="background: #06b6d4;"></button>
-          <button type="button" class="color-choice" data-color="#64748b" style="background: #64748b;"></button>
-        </div>
-
-        <label style="display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; color: var(--text-muted);">Description / Purpose (Optional)</label>
-        <input type="text" id="role-desc-input" class="address-input" style="width: 100%; height: 34px; padding: 0 10px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md);" placeholder="e.g. Multi-tenant SaaS Admin">
-      </div>
-      <div class="modal-footer">
-        <button class="modal-btn" data-close="role-modal">Cancel</button>
-        <button id="save-role-btn" class="modal-btn" style="background: var(--brand-primary); color: #fff; border-color: var(--brand-primary);">Save Role</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Gemini AI Assistant Drawer / Flyout -->
-  <div id="gemini-drawer" class="gemini-drawer">
-    <div class="gemini-drawer-header">
-      <div class="gemini-title-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" fill="url(#gemini-grad-drawer)"/>
-          <defs>
-            <linearGradient id="gemini-grad-drawer" x1="3" y1="2" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#38bdf8"/>
-              <stop offset="0.5" stop-color="#818cf8"/>
-              <stop offset="1" stop-color="#c084fc"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <span class="gemini-drawer-title">Gemini AI Sandbox Copilot</span>
-      </div>
-      <button id="gemini-drawer-close" class="modal-close-btn">&times;</button>
-    </div>
-
-    <div class="gemini-drawer-body">
-      <p class="gemini-drawer-desc">Instant QA assistance: Generate synthetic patient/user profiles, simulate edge-case prescriptions, and draft test reports.</p>
-      
-      <div class="gemini-quick-prompts">
-        <button class="gemini-prompt-chip" data-prompt="Generate 5 realistic patient records with vitals (BP, heart rate, SPO2), chief complaints, and past medical history in JSON">5 Synthetic Patient Profiles</button>
-        <button class="gemini-prompt-chip" data-prompt="Create 5 pharmacy prescription test payloads with drug names, dosages, frequencies, and allergy contraindications in JSON">5 Prescription Test Payloads</button>
-        <button class="gemini-prompt-chip" data-prompt="List 8 concurrent test scenarios for Doctor, Patient, Pharmacist and Pathology roles testing simultaneous workflows">Multi-Role Test Scenarios</button>
-        <button class="gemini-prompt-chip" data-prompt="Draft a structured QA bug report template for a session bleeding and cookie leakage vulnerability">QA Bug Report Template</button>
-      </div>
-
-      <div class="gemini-chat-container">
-        <div id="gemini-chat-output" class="gemini-chat-output">
-          <div class="gemini-msg assistant">
-            <div class="gemini-msg-text">Ready to assist your testing session! Click a quick prompt chip above or type any test data request below.</div>
-          </div>
-        </div>
-        <form id="gemini-chat-form" class="gemini-chat-form">
-          <input type="text" id="gemini-chat-input" class="gemini-chat-input" placeholder="Ask Gemini for test data, edge cases, or schemas..." autocomplete="off">
-          <button type="submit" class="gemini-chat-send" title="Send Request">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="22" y1="2" x2="11" y2="13"/>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        <div class="sidebar-top-actions">
+          <button id="layout-toggle-btn" type="button" class="icon-btn-sm" title="Switch layout" aria-label="Switch tab layout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <line x1="9" y1="4" x2="9" y2="20"/>
             </svg>
           </button>
+          <button id="sidebar-collapse-btn" type="button" class="icon-btn-sm" title="Collapse sidebar" aria-label="Collapse sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Favorites -->
+      <div id="pinned-list" class="pinned-list" aria-label="Pinned tabs" hidden></div>
+
+      <!-- Workspace Lists -->
+      <div class="sidebar-scroll">
+        <!-- Pilot (Main Everyday Browser — shared persistent session) -->
+        <div class="workspace-group">
+          <div class="workspace-header">
+            <span class="workspace-title">Pilot</span>
+            <button id="add-tab-btn" type="button" class="ws-add-btn" title="New Pilot tab (shared logins)" aria-label="New Pilot tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="13" height="13">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+          <div id="pilot-list" class="tab-list" role="tablist" aria-label="Pilot workspace tabs"></div>
+        </div>
+
+        <!-- Isolated / Temporary Browser Tabs (zero cookie bleed into Pilot) -->
+        <div class="workspace-group isolated-group">
+          <div class="workspace-header">
+            <span class="workspace-title">Isolated</span>
+            <button id="add-ephemeral-btn" type="button" class="ws-add-btn" title="New temporary isolated tab" aria-label="New temporary tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="13" height="13">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+          <div id="tab-list" class="tab-list" role="tablist" aria-label="Isolated and temporary tabs"></div>
+          <div id="isolated-empty" class="isolated-empty">Each tab runs in its own session.</div>
+        </div>
+      </div>
+
+      <!-- Calm Bottom Utility Dock -->
+      <div class="sidebar-dock" aria-label="Tools">
+        <button id="dock-overview-btn" type="button" class="icon-btn-sm" title="Overview" aria-label="Open tab overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+          </svg>
+        </button>
+        <button id="dock-bookmarks-btn" type="button" class="icon-btn-sm" title="Bookmarks" aria-label="Open bookmarks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/>
+          </svg>
+        </button>
+        <button id="dock-history-btn" type="button" class="icon-btn-sm" title="History" aria-label="Open history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+        </button>
+        <button id="dock-cookies-btn" type="button" class="icon-btn-sm" title="Inspector" aria-label="Open inspector">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="9.2" cy="10" r="1" fill="currentColor"/>
+            <circle cx="14.8" cy="11.2" r="1" fill="currentColor"/>
+            <circle cx="11.4" cy="15.2" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="dock-extensions-btn" type="button" class="icon-btn-sm" title="Extensions" aria-label="Manage extensions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <path d="M14.7 6.3a4 4 0 0 1 0 5.6L19 16l-3 3-4.1-4.3a4 4 0 0 1-5.6 0l-1.6-1.6a2 2 0 0 1 0-2.8L9.6 5.4a2 2 0 0 1 2.8 0z"/>
+          </svg>
+        </button>
+        <button id="dock-devtools-btn" type="button" class="icon-btn-sm" title="Developer Tools" aria-label="Open developer tools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" width="15" height="15">
+            <polyline points="15.5 17.5 21 12 15.5 6.5"/>
+            <polyline points="8.5 6.5 3 12 8.5 17.5"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <div class="workspace">
+      <!-- Serene Navigation Toolbar -->
+      <header id="toolbar" class="toolbar-container">
+        <button id="sidebar-expand-btn" type="button" class="nav-btn sidebar-expand-btn" title="Show sidebar" aria-label="Show sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+            <line x1="9" y1="4" x2="9" y2="20"/>
+          </svg>
+        </button>
+
+        <div class="nav-buttons">
+          <button id="nav-back-btn" type="button" class="nav-btn" title="Back" aria-label="Go back" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button id="nav-forward-btn" type="button" class="nav-btn" title="Forward" aria-label="Go forward" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+          <button id="nav-reload-btn" type="button" class="nav-btn" title="Reload" aria-label="Reload tab">
+            <svg id="reload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="14" height="14">
+              <path d="M21 4.5v5.5h-5.5"/>
+              <path d="M3 19.5V14h5.5"/>
+              <path d="M4.3 9.2A8.5 8.5 0 0 1 18.6 6l2.4 4M3 14l2.4 4a8.5 8.5 0 0 0 14.3-3.2"/>
+            </svg>
+            <svg id="stop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" hidden>
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <button id="nav-home-btn" type="button" class="nav-btn" title="Home" aria-label="Go home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="14" height="14">
+              <path d="M3.5 10.5L12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Soft Rounded Address Bar -->
+        <form id="address-form" class="address-bar-wrapper" autocomplete="off">
+          <button type="button" id="security-badge-btn" class="url-security-icon" title="Connection info" aria-label="View connection security">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="13" height="13">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+              <path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
+            </svg>
+          </button>
+          <input
+            type="text"
+            id="address-input"
+            class="address-input"
+            placeholder="Search or enter address"
+            aria-label="Address or search bar"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button type="button" id="network-badge-btn" class="network-badge-btn" title="Network profile active" hidden>Offline</button>
+          <button type="button" id="zoom-badge-btn" class="zoom-badge-btn" title="Reset zoom" hidden>100%</button>
+          <button type="button" id="bookmark-star-btn" class="url-action-btn url-bookmark-btn" title="Bookmark" aria-label="Toggle bookmark">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7">
+              <polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/>
+            </svg>
+          </button>
+          <button type="submit" class="url-submit-btn" title="Go" aria-label="Go">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="13" height="13">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+
+          <div id="search-suggestions-dropdown" class="search-suggestions-dropdown" role="listbox" hidden></div>
+          <div id="ssl-cert-popover" class="ssl-cert-popover" role="dialog" aria-label="Connection details" hidden></div>
         </form>
+
+        <!-- Quiet Workspace / Role Switcher -->
+        <div id="role-select-wrapper" class="role-select-wrapper" title="Switch workspace or role">
+          <span id="role-select-dot" class="role-select-dot"></span>
+          <span id="role-select-label" class="role-select-label">Pilot</span>
+          <span id="isolation-mode-badge" class="isolation-mode-badge" hidden>Main</span>
+          <select id="role-selector" class="role-select" aria-label="Select workspace or role"></select>
+          <button id="edit-role-btn" type="button" class="role-edit-btn" title="Edit role" aria-label="Edit role">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="11" height="11">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Quiet Toolbar Actions -->
+        <div class="toolbar-actions">
+          <button id="command-palette-btn" type="button" class="icon-action-btn" title="Quick search" aria-label="Open command palette">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+              <circle cx="11" cy="11" r="7.5"/>
+              <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+            </svg>
+          </button>
+
+          <button id="split-view-btn" type="button" class="icon-action-btn" title="Split view" aria-label="Toggle split view" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+          </button>
+
+          <button id="phone-mode-btn" type="button" class="icon-action-btn" title="Responsive preview" aria-label="Toggle device viewport" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+              <rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/>
+              <line x1="11" y1="18" x2="13" y2="18"/>
+            </svg>
+          </button>
+
+          <div class="popover-anchor">
+            <button id="downloads-btn" type="button" class="icon-action-btn" title="Downloads" aria-label="Toggle downloads" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+                <path d="M21 15v3.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V15"/>
+                <polyline points="7.5 10.5 12 15 16.5 10.5"/>
+                <line x1="12" y1="15" x2="12" y2="3.5"/>
+              </svg>
+              <span id="downloads-badge-dot" class="status-dot" hidden></span>
+            </button>
+
+            <div id="downloads-popover" class="floating-popover downloads-popover" role="dialog" aria-label="Downloads" hidden>
+              <div class="popover-header">
+                <span>Downloads</span>
+                <button id="clear-downloads-btn" type="button" class="link-btn">Clear finished</button>
+              </div>
+              <div id="downloads-list" class="downloads-list"></div>
+            </div>
+          </div>
+
+          <button id="theme-toggle-btn" type="button" class="icon-action-btn" title="Toggle appearance" aria-label="Toggle color theme">
+            <svg id="theme-sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
+              <circle cx="12" cy="12" r="4"/>
+              <line x1="12" y1="2.5" x2="12" y2="4.5"/>
+              <line x1="12" y1="19.5" x2="12" y2="21.5"/>
+              <line x1="5.2" y1="5.2" x2="6.6" y2="6.6"/>
+              <line x1="17.4" y1="17.4" x2="18.8" y2="18.8"/>
+              <line x1="2.5" y1="12" x2="4.5" y2="12"/>
+              <line x1="19.5" y1="12" x2="21.5" y2="12"/>
+              <line x1="5.2" y1="18.8" x2="6.6" y2="17.4"/>
+              <line x1="17.4" y1="6.6" x2="18.8" y2="5.2"/>
+            </svg>
+            <svg id="theme-moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <!-- Spacious Settings Menu -->
+          <div class="popover-anchor">
+            <button id="more-menu-btn" type="button" class="icon-action-btn" title="Settings" aria-label="Settings menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <circle cx="12" cy="5.5" r="1.5"/>
+                <circle cx="12" cy="12" r="1.5"/>
+                <circle cx="12" cy="18.5" r="1.5"/>
+              </svg>
+              <span id="update-badge-dot" class="status-dot" hidden></span>
+            </button>
+
+            <div id="more-menu-dropdown" class="floating-popover settings-menu" role="menu" hidden>
+              <div class="settings-group">
+                <button type="button" class="menu-item" id="menu-new-pilot-btn" role="menuitem">
+                  <span class="menu-item-label">New Pilot tab</span>
+                  <span class="menu-item-shortcut">⌘T</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-new-ephemeral-btn" role="menuitem">
+                  <span class="menu-item-label">New temporary tab</span>
+                  <span class="menu-item-shortcut">⌘⇧N</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-command-palette-btn" role="menuitem">
+                  <span class="menu-item-label">Quick search</span>
+                  <span class="menu-item-shortcut">⌘K</span>
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="settings-group">
+                <button type="button" class="menu-item" id="menu-find-btn" role="menuitem">
+                  <span class="menu-item-label">Find in page</span>
+                  <span class="menu-item-shortcut">⌘F</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-tab-overview-btn" role="menuitem">
+                  <span class="menu-item-label">Overview</span>
+                  <span class="menu-item-shortcut">⌘⇧O</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-bookmarks-btn" role="menuitem">
+                  <span class="menu-item-label">Bookmarks</span>
+                  <span class="menu-item-shortcut">⌘B</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-history-btn" role="menuitem">
+                  <span class="menu-item-label">History</span>
+                  <span class="menu-item-shortcut">⌘Y</span>
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="settings-group">
+                <button type="button" class="menu-item" id="menu-inspect-cookies-btn" role="menuitem">
+                  <span class="menu-item-label">Inspector</span>
+                  <span class="menu-item-shortcut">⌘⇧C</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-extensions-btn" role="menuitem">
+                  <span class="menu-item-label">Extensions</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-devtools-btn" role="menuitem">
+                  <span class="menu-item-label">Developer tools</span>
+                  <span class="menu-item-shortcut">F12</span>
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="settings-group">
+                <button type="button" class="menu-item" id="menu-autosleep-btn" role="menuitemcheckbox" aria-checked="true">
+                  <span class="menu-item-label">Memory saver</span>
+                  <span id="autosleep-state-label" class="menu-toggle-pill on">On</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-restore-session-btn" role="menuitemcheckbox" aria-checked="true">
+                  <span class="menu-item-label">Restore session</span>
+                  <span id="restore-session-state-label" class="menu-toggle-pill on">On</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-layout-btn" role="menuitem">
+                  <span class="menu-item-label" id="menu-layout-label">Top tab strip</span>
+                </button>
+                <button type="button" class="menu-item" id="menu-theme-toggle-btn" role="menuitem">
+                  <span class="menu-item-label" id="menu-theme-label">Light appearance</span>
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="settings-group">
+                <button type="button" class="menu-item" id="menu-check-updates-btn" role="menuitem">
+                  <span class="menu-item-label">Check for updates</span>
+                  <span id="menu-version-label" class="menu-item-shortcut"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="loading-bar" class="loading-bar" aria-hidden="true"></div>
+      </header>
+
+      <!-- Find in Page Floating Bar -->
+      <div id="find-bar" class="find-bar" role="search" aria-label="Find in page" hidden>
+        <input type="text" id="find-input" class="find-input" placeholder="Find in page..." aria-label="Find text">
+        <span id="find-matches" class="find-matches">0 / 0</span>
+        <button id="find-prev-btn" type="button" class="icon-btn-sm" title="Previous match" aria-label="Previous match">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <button id="find-next-btn" type="button" class="icon-btn-sm" title="Next match" aria-label="Next match">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button id="find-close-btn" type="button" class="icon-btn-sm" title="Close" aria-label="Close find bar">&times;</button>
       </div>
 
-      <div class="gemini-drawer-footer">
-        <button id="open-gemini-tab-btn" class="open-gemini-tab-btn">
-          <span>Open Full Google Gemini in Isolated Role Tab</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-        </button>
+      <!-- Responsive Device Viewport Card -->
+      <div id="device-toolbar" class="device-toolbar" role="region" aria-label="Device viewport controls" hidden>
+        <div class="device-toolbar-header">
+          <span class="device-toolbar-label">Viewport</span>
+          <button id="device-close-btn" type="button" class="icon-btn-sm" title="Exit viewport" aria-label="Exit device viewport">&times;</button>
+        </div>
+
+        <select id="device-preset-select" class="field-select" aria-label="Device preset">
+          <optgroup label="iPhone">
+            <option value="iphone-16-pro-max">iPhone 16 Pro Max (430 × 932)</option>
+            <option value="iphone-16" selected>iPhone 16 / 15 (393 × 852)</option>
+            <option value="iphone-13-mini">iPhone 13 mini (375 × 812)</option>
+            <option value="iphone-se">iPhone SE (375 × 667)</option>
+          </optgroup>
+          <optgroup label="Android">
+            <option value="pixel-9">Pixel 9 (412 × 915)</option>
+            <option value="samsung-s24-ultra">Galaxy S24 Ultra (412 × 915)</option>
+            <option value="samsung-s24">Galaxy S24 (360 × 780)</option>
+            <option value="samsung-fold-cover">Galaxy Fold Cover (344 × 882)</option>
+            <option value="samsung-fold-inner">Galaxy Fold Inner (829 × 700)</option>
+          </optgroup>
+          <optgroup label="Tablets">
+            <option value="ipad-pro-11-v">iPad Pro 11&quot; Portrait (834 × 1194)</option>
+            <option value="ipad-pro-11-h">iPad Pro 11&quot; Landscape (1194 × 834)</option>
+            <option value="ipad-mini-v">iPad Mini Portrait (744 × 1133)</option>
+            <option value="galaxy-tab-h">Galaxy Tab S9 (1280 × 800)</option>
+          </optgroup>
+          <optgroup label="Desktop">
+            <option value="laptop-1280">Laptop (1280 × 720)</option>
+            <option value="custom">Custom</option>
+          </optgroup>
+        </select>
+
+        <div class="device-dims-row">
+          <label class="dim-field">
+            <span>W</span>
+            <input type="number" id="device-width-input" min="240" max="2560" value="393" aria-label="Viewport width">
+          </label>
+          <span class="dim-sep">×</span>
+          <label class="dim-field">
+            <span>H</span>
+            <input type="number" id="device-height-input" min="320" max="1800" value="852" aria-label="Viewport height">
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="device-mobile-ua-toggle">
+          <span>Mobile user-agent</span>
+        </label>
+
+        <div class="device-btn-row">
+          <button id="device-rotate-btn" type="button" class="device-action-btn">Rotate</button>
+          <button id="device-fit-btn" type="button" class="device-action-btn">Fit</button>
+          <button id="device-reset-btn" type="button" class="device-action-btn">Reset</button>
+        </div>
+        <div id="device-dimension-badge" class="device-dimension-badge">393 × 852</div>
+      </div>
+
+      <!-- Split Mode Control Strip -->
+      <div id="split-bar" class="split-bar" hidden>
+        <div class="split-pane-meta">
+          <span id="split-left-dot" class="role-dot-sm"></span>
+          <span id="split-left-label">Left pane</span>
+        </div>
+        <div class="split-pane-controls">
+          <span class="split-label">Right pane</span>
+          <select id="split-tab-select" class="split-tab-select" aria-label="Select right split pane tab"></select>
+          <button id="split-swap-btn" type="button" class="link-btn">Swap</button>
+          <button id="split-close-btn" type="button" class="icon-btn-sm" title="Exit split view" aria-label="Exit split view">&times;</button>
+        </div>
+      </div>
+
+      <!-- Webview Stage -->
+      <main id="webview-container" class="webview-container">
+        <div id="split-divider" class="split-divider" role="separator" aria-orientation="vertical" aria-label="Resize split view panes" hidden></div>
+
+        <div id="device-resizer-right" class="device-resizer" title="Drag to resize viewport width" hidden>
+          <div class="resizer-handle-pill"></div>
+        </div>
+
+        <div id="sleep-overlay" class="stage-overlay" hidden>
+          <div class="stage-card">
+            <h2 id="sleep-title">Tab sleeping</h2>
+            <p id="sleep-url" class="stage-subtle"></p>
+            <button id="wake-tab-btn" type="button" class="btn-primary">Wake tab</button>
+          </div>
+        </div>
+
+        <div id="error-overlay" class="stage-overlay" hidden>
+          <div class="stage-card">
+            <h2 id="error-title">Could not load page</h2>
+            <p id="error-desc"></p>
+            <p id="error-url" class="stage-subtle"></p>
+            <div class="stage-actions">
+              <button id="error-retry-btn" type="button" class="btn-primary">Retry</button>
+              <button id="error-clear-cache-btn" type="button" class="modal-btn">Clear cache &amp; retry</button>
+              <button id="error-home-btn" type="button" class="modal-btn">Home</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Tab Right-Click Context Menu -->
+  <div id="tab-context-menu" class="floating-popover tab-context-menu" role="menu" hidden></div>
+
+  <!-- Quick Search / Command Palette -->
+  <div id="command-palette" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Quick search" hidden>
+    <div class="palette-card">
+      <div class="palette-search-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16">
+          <circle cx="11" cy="11" r="7.5"/>
+          <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+        </svg>
+        <input id="palette-input" type="text" class="palette-input" placeholder="Switch tab, search, or run action..." autocomplete="off" spellcheck="false">
+      </div>
+      <div id="palette-results" class="palette-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Extensions Modal -->
+  <div id="extensions-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Extensions" hidden>
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <span class="modal-title">Extensions</span>
+        <button type="button" class="modal-close-btn" data-close="extensions-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Unpacked Chrome extensions load across Pilot and every persistent isolated workspace, reloading automatically on launch.</p>
+        <div class="modal-toolbar-row">
+          <span class="section-label">Installed</span>
+          <button id="load-unpacked-ext-btn" type="button" class="btn-primary btn-sm">Load unpacked</button>
+        </div>
+        <div id="extensions-list" class="entry-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn" data-close="extensions-modal">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- In-Browser Floating Auto-Update Banner -->
-  <div id="update-banner" class="update-banner" style="display: none;">
-    <div class="update-banner-content">
-      <div class="update-banner-icon">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-        </svg>
+  <!-- Bookmarks Modal -->
+  <div id="bookmarks-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Bookmarks" hidden>
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <span class="modal-title">Bookmarks</span>
+        <button type="button" class="modal-close-btn" data-close="bookmarks-modal" aria-label="Close">&times;</button>
       </div>
+      <div class="modal-body">
+        <input type="text" id="bookmarks-search-input" class="field-input" placeholder="Filter bookmarks">
+        <div id="bookmarks-list" class="entry-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn" data-close="bookmarks-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="History" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <span class="modal-title">History</span>
+        <button type="button" class="modal-close-btn" data-close="history-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-toolbar-row">
+          <input type="text" id="history-search-input" class="field-input" placeholder="Search history">
+          <button id="clear-history-btn" type="button" class="modal-btn danger">Clear</button>
+        </div>
+        <div id="history-list" class="entry-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn" data-close="history-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspector Panel (Cookies, Storage, Headers & Network, Workspace) -->
+  <div id="cookie-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Inspector" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <span class="modal-title">Inspector</span>
+        <button type="button" class="modal-close-btn" data-close="cookie-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-toolbar-row">
+          <span id="cookie-partition-label" class="stage-subtle"></span>
+          <span id="cookie-count-label" class="muted-label"></span>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="Inspector sections">
+          <button type="button" class="panel-tab active" data-dp-tab="cookies" role="tab" aria-selected="true">Cookies</button>
+          <button type="button" class="panel-tab" data-dp-tab="storage" role="tab" aria-selected="false">Storage</button>
+          <button type="button" class="panel-tab" data-dp-tab="network" role="tab" aria-selected="false">Headers &amp; Net</button>
+          <button type="button" class="panel-tab" data-dp-tab="workspace" role="tab" aria-selected="false">Workspace</button>
+        </div>
+
+        <section id="dp-panel-cookies" class="dp-panel">
+          <div class="isolation-switcher" role="radiogroup" aria-label="Session mode">
+            <button type="button" class="iso-option" data-iso="pilot">Pilot</button>
+            <button type="button" class="iso-option" data-iso="tab">Sandbox</button>
+            <button type="button" class="iso-option" data-iso="role">Shared role</button>
+            <button type="button" class="iso-option" data-iso="ephemeral">Temporary</button>
+          </div>
+          <input type="text" id="cookie-search-input" class="field-input" placeholder="Filter cookies">
+          <div id="cookie-list" class="entry-list"></div>
+        </section>
+
+        <section id="dp-panel-storage" class="dp-panel" hidden>
+          <div class="modal-toolbar-row">
+            <span id="storage-origin-label" class="stage-subtle">No page loaded</span>
+            <div class="inline-actions">
+              <button id="storage-refresh-btn" type="button" class="modal-btn btn-sm">Refresh</button>
+              <button id="storage-clear-local-btn" type="button" class="modal-btn danger btn-sm">Clear local</button>
+              <button id="storage-clear-session-btn" type="button" class="modal-btn danger btn-sm">Clear session</button>
+            </div>
+          </div>
+          <div id="storage-list" class="entry-list"></div>
+        </section>
+
+        <section id="dp-panel-network" class="dp-panel" hidden>
+          <label class="field-label" for="network-profile-select">Network profile</label>
+          <select id="network-profile-select" class="field-select">
+            <option value="online">Online</option>
+            <option value="fast-4g">Fast 4G</option>
+            <option value="fast-3g">Fast 3G</option>
+            <option value="slow-3g">Slow 3G</option>
+            <option value="offline">Offline</option>
+          </select>
+
+          <label class="field-label">Custom headers</label>
+          <form id="header-add-form" class="header-add-row" autocomplete="off">
+            <input id="header-name-input" type="text" class="field-input" placeholder="Header name">
+            <input id="header-value-input" type="text" class="field-input" placeholder="Value">
+            <button type="submit" class="btn-primary btn-sm">Add</button>
+          </form>
+          <div id="headers-list" class="entry-list"></div>
+        </section>
+
+        <section id="dp-panel-workspace" class="dp-panel" hidden>
+          <div class="inline-actions">
+            <button id="workspace-export-btn" type="button" class="btn-primary btn-sm">Export JSON</button>
+            <button id="workspace-import-btn" type="button" class="modal-btn btn-sm">Import JSON</button>
+            <input id="workspace-import-input" type="file" accept="application/json,.json" hidden>
+          </div>
+          <label class="field-label">Templates</label>
+          <div id="workspace-templates-list" class="entry-list"></div>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-clear-cache-btn" type="button" class="modal-btn">Clear cache</button>
+        <button id="modal-clear-cookie-btn" type="button" class="modal-btn danger">Wipe partition</button>
+        <button type="button" class="modal-btn" data-close="cookie-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Editor Modal -->
+  <div id="role-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Edit role" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <span class="modal-title" id="role-modal-title">New role</span>
+        <button type="button" class="modal-close-btn" data-close="role-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="role-name-input">Name</label>
+        <input type="text" id="role-name-input" class="field-input" placeholder="Admin, Member, Guest...">
+
+        <label class="field-label">Color</label>
+        <div id="role-color-palette" class="color-palette">
+          <button type="button" class="color-choice active" data-color="#a1a1aa" aria-label="Silver"></button>
+          <button type="button" class="color-choice" data-color="#6b9f8d" aria-label="Sage"></button>
+          <button type="button" class="color-choice" data-color="#7c96b8" aria-label="Slate blue"></button>
+          <button type="button" class="color-choice" data-color="#9e8fb2" aria-label="Muted violet"></button>
+          <button type="button" class="color-choice" data-color="#c4947a" aria-label="Sand"></button>
+          <button type="button" class="color-choice" data-color="#b87d8a" aria-label="Dusty rose"></button>
+          <button type="button" class="color-choice" data-color="#7fa3a8" aria-label="Mist teal"></button>
+        </div>
+
+        <label class="field-label" for="role-desc-input">Note</label>
+        <input type="text" id="role-desc-input" class="field-input" placeholder="Optional description">
+      </div>
+      <div class="modal-footer">
+        <button id="delete-role-btn" type="button" class="modal-btn danger" hidden>Delete</button>
+        <button type="button" class="modal-btn" data-close="role-modal">Cancel</button>
+        <button id="save-role-btn" type="button" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Switch Confirmation Modal -->
+  <div id="role-switch-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Switch session" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <span class="modal-title">Switch workspace?</span>
+        <button type="button" class="modal-close-btn" data-close="role-switch-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="role-switch-desc" class="modal-note"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="role-switch-label-only-btn" type="button" class="modal-btn">Keep session</button>
+        <button id="role-switch-isolate-btn" type="button" class="btn-primary">Switch &amp; reload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overview Overlay -->
+  <div id="tab-overview-overlay" class="tab-overview-overlay" role="dialog" aria-modal="true" aria-label="Overview" hidden>
+    <div class="tab-overview-header">
+      <div class="tab-overview-title-wrap">
+        <span class="tab-overview-title">Overview</span>
+        <span id="tab-overview-count" class="tab-overview-badge">0 tabs</span>
+      </div>
+      <div class="tab-overview-actions">
+        <input type="text" id="overview-search-input" class="field-input overview-search" placeholder="Filter tabs">
+        <button id="overview-add-tab-btn" type="button" class="btn-primary btn-sm">New tab</button>
+        <button id="tab-overview-close-btn" type="button" class="icon-btn-sm overview-close-btn" aria-label="Close overview">&times;</button>
+      </div>
+    </div>
+    <div id="tab-overview-grid" class="tab-overview-grid"></div>
+  </div>
+
+  <!-- Update Banner -->
+  <div id="update-banner" class="update-banner" role="status" hidden>
+    <div class="update-banner-content">
       <div class="update-banner-info">
-        <span id="update-banner-title" class="update-banner-title">Update Ready</span>
-        <span id="update-banner-desc" class="update-banner-desc">A new version of Rays OmniDeck is ready.</span>
-        <div id="update-progress-bar-wrap" class="update-progress-bar-wrap" style="display: none;">
-          <div id="update-progress-bar-fill" class="update-progress-bar-fill" style="width: 0%;"></div>
+        <span id="update-banner-title" class="update-banner-title">Update ready</span>
+        <span id="update-banner-desc" class="update-banner-desc"></span>
+        <div id="update-progress-bar-wrap" class="update-progress-bar-wrap" hidden>
+          <div id="update-progress-bar-fill" class="update-progress-bar-fill"></div>
         </div>
       </div>
     </div>
     <div class="update-banner-actions">
-      <button id="update-restart-btn" class="modal-btn update-restart-btn" style="display: none;">Restart to Update</button>
-      <button id="update-dismiss-btn" class="modal-btn">Later</button>
+      <button id="update-restart-btn" type="button" class="btn-primary btn-sm" hidden>Restart</button>
+      <button id="update-dismiss-btn" type="button" class="modal-btn">Later</button>
     </div>
   </div>
 
-  <!-- Mission Control / Win+Tab Overview Overlay -->
-  <div id="tab-overview-overlay" class="tab-overview-overlay" style="display: none;">
-    <div class="tab-overview-header">
-      <div class="tab-overview-title-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="14" width="7" height="7" rx="1"/>
-          <rect x="3" y="14" width="7" height="7" rx="1"/>
-        </svg>
-        <span class="tab-overview-title">Workspace Overview</span>
-        <span class="tab-overview-badge" id="tab-overview-count">0 Open Tabs</span>
-      </div>
-      <div class="tab-overview-actions">
-        <button id="overview-add-tab-btn" class="overview-action-btn" title="Create New Isolated Tab">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          <span>New Tab</span>
-        </button>
-        <button id="tab-overview-close-btn" class="overview-close-btn" title="Exit Overview [Esc]">&times;</button>
-      </div>
-    </div>
+  <!-- Subtle Toasts -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <div class="tab-overview-body">
-      <div id="tab-overview-grid" class="tab-overview-grid">
-        <!-- Dynamically rendered tab tiles with live persona badges & URLs -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="toast-container"></div>
-
-  <script src="renderer.js"></script>
+  <script src="src/renderer/utils.js" defer></script>
+  <script src="src/renderer/state.js" defer></script>
+  <script src="src/renderer/tabs.js" defer></script>
+  <script src="src/renderer/overlays.js" defer></script>
+  <script src="src/renderer/main.js" defer></script>
 </body>
 </html>

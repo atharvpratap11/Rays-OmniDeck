@@ -1,14 +1,16 @@
 {
   "name": "rays-omnideck",
   "productName": "Rays OmniDeck",
-  "version": "1.0.5",
-  "description": "Minimal desktop testing browser with strict tab-level session isolation and multi-role testing",
+  "version": "2.0.0",
+  "description": "Developer testing browser with strict multi-role session isolation, split view, device viewports, custom headers, and network throttling",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node test/verify.js",
-    "dist": "electron-builder --mac dmg --arm64 && electron-builder --win nsis --x64 && rm -rf dist/mac-arm64 dist/win-unpacked",
-    "dist:mac": "electron-builder --mac dmg --arm64 && rm -rf dist/mac-arm64",
+    "smoke": "TEST_MODE=true electron .",
+    "dist": "electron-builder --mac dmg zip --arm64 && electron-builder --win nsis --x64 && rm -rf dist/mac-arm64 dist/win-unpacked",
+    "dist:mac": "electron-builder --mac dmg zip --arm64 && rm -rf dist/mac-arm64",
+    "dist:mac:universal": "electron-builder --mac dmg zip --arm64 --x64",
     "dist:win": "electron-builder --win nsis --x64 && rm -rf dist/win-unpacked",
     "dist:dmg": "electron-builder --mac dmg --arm64 && rm -rf dist/mac-arm64",
     "dist:exe": "electron-builder --win nsis --x64 && rm -rf dist/win-unpacked"
@@ -38,10 +40,30 @@
     "directories": {
       "output": "dist"
     },
+    "protocols": [
+      {
+        "name": "Rays OmniDeck",
+        "schemes": [
+          "omnideck"
+        ]
+      }
+    ],
     "files": [
-      "**/*",
-      "!dist/*",
-      "!.git/*"
+      "main.js",
+      "preload.js",
+      "index.html",
+      "newtab.html",
+      "styles.css",
+      "src/**/*",
+      "assets/logo.svg",
+      "assets/icon.icns",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "!assets/icon.iconset/**",
+      "!test/**",
+      "!dist/**",
+      "!.git/**",
+      "!.github/**"
     ],
     "mac": {
       "category": "public.app-category.developer-tools",
@@ -60,8 +82,10 @@
         }
       ],
       "icon": "assets/icon.icns",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "dmg": {
       "title": "Rays OmniDeck Installer",
@@ -105,10 +129,10 @@
     }
   },
   "devDependencies": {
-    "electron": "^34.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
-    "electron-updater": "^6.8.9"
+    "electron-updater": "^6.8.11"
   }
 }

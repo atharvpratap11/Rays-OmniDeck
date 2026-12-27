@@ -1,190 +1,220 @@
-// Automated verification script for Rays OmniDeck
+// Rays OmniDeck v2.0 Verification Suite (Behavioral, Security, Headers, Deep Links, CSS, Syntax & Packaging)
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
+const Module = require('module');
 const { execSync } = require('child_process');
 
-console.log('🧪 Running Rays OmniDeck Verification Tests...\n');
-
+const ROOT = path.resolve(__dirname, '..');
 let passed = 0;
 let failed = 0;
 
 function assert(condition, message) {
   if (condition) {
-    console.log(`  ✅ PASS: ${message}`);
+    console.log(`  PASS: ${message}`);
     passed++;
   } else {
-    console.error(`  ❌ FAIL: ${message}`);
+    console.error(`  FAIL: ${message}`);
     failed++;
   }
 }
 
-// 1. Verify Core Files
-console.log('1. Checking File Structure...');
-const requiredFiles = [
+function read(rel) {
+  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+}
+
+console.log('Running Rays OmniDeck v2.0 Verification Suite...\n');
+
+// 1. Modular Structure & Release Infrastructure
+console.log('1. Checking project structure, assets & CI/CD files...');
+[
   'package.json',
   'main.js',
   'preload.js',
   'index.html',
   'newtab.html',
-  'renderer.js',
   'styles.css',
+  'src/main/security.js',
+  'src/main/shortcuts.js',
+  'src/main/extensions.js',
+  'src/main/downloads.js',
+  'src/main/deeplink.js',
+  'src/main/headers.js',
+  'src/main/network.js',
+  'src/renderer/utils.js',
+  'src/renderer/state.js',
+  'src/renderer/tabs.js',
+  'src/renderer/overlays.js',
+  'src/renderer/main.js',
+  'src/newtab/newtab.js',
+  'assets/logo.svg',
   'assets/icon.icns',
-  'assets/icon.png',
   'assets/icon.ico',
+  'build/entitlements.mac.plist',
+  '.github/workflows/ci.yml',
+  '.github/workflows/release.yml',
+  '.github/dependabot.yml',
   'README.md'
-];
+].forEach((f) => assert(fs.existsSync(path.join(ROOT, f)), `Exists: ${f}`));
+assert(!fs.existsSync(path.join(ROOT, 'renderer.js')), 'Legacy monolithic renderer.js removed');
 
-requiredFiles.forEach(file => {
-  const filePath = path.join(__dirname, '..', file);
-  assert(fs.existsSync(filePath), `File exists: ${file}`);
-});
-
-// 2. Verify Package Configuration (.dmg and .exe targets)
-console.log('\n2. Checking package.json...');
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8'));
-assert(pkg.name === 'rays-omnideck', 'Package name is rays-omnideck');
-assert(pkg.productName === 'Rays OmniDeck', 'Product name is Rays OmniDeck');
-assert(pkg.main === 'main.js', 'Entry point is main.js');
-assert(pkg.scripts && pkg.scripts.start === 'electron .', 'npm start script configured');
-assert(pkg.scripts && pkg.scripts['dist:dmg'], 'npm run dist:dmg script configured');
-assert(pkg.scripts && pkg.scripts['dist:exe'], 'npm run dist:exe script configured');
-assert(pkg.build?.mac?.target?.some(t => t.target === 'dmg'), 'macOS target includes DMG');
-assert(pkg.build?.win?.target?.some(t => t.target === 'nsis' || t.target === 'portable'), 'Windows target includes NSIS / Portable EXE');
-
-// 3. Verify JavaScript Syntax
-console.log('\n3. Validating JavaScript Syntax...');
-['main.js', 'preload.js', 'renderer.js'].forEach(file => {
+// 2. JavaScript syntax
+console.log('\n2. Validating JavaScript syntax...');
+[
+  'main.js',
+  'preload.js',
+  'src/main/security.js',
+  'src/main/shortcuts.js',
+  'src/main/extensions.js',
+  'src/main/downloads.js',
+  'src/main/deeplink.js',
+  'src/main/headers.js',
+  'src/main/network.js',
+  'src/renderer/utils.js',
+  'src/renderer/state.js',
+  'src/renderer/tabs.js',
+  'src/renderer/overlays.js',
+  'src/renderer/main.js',
+  'src/newtab/newtab.js'
+].forEach((f) => {
   try {
-    execSync(`node --check "${path.join(__dirname, '..', file)}"`);
-    assert(true, `Syntax check passed: ${file}`);
+    execSync(`node --check "${path.join(ROOT, f)}"`);
+    assert(true, `Syntax OK: ${f}`);
   } catch (err) {
-    assert(false, `Syntax error in ${file}: ${err.message}`);
+    assert(false, `Syntax error in ${f}: ${err.message}`);
   }
 });
 
-// 4. Verify Index.html Components & Phone Mode
-console.log('\n4. Inspecting index.html Elements...');
-const htmlContent = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
-assert(htmlContent.includes('<title>Rays OmniDeck</title>'), 'Title is Rays OmniDeck');
-assert(!htmlContent.includes('class="top-header"'), 'Top branding header removed for minimal UI');
-assert(htmlContent.includes('id="tab-list"'), 'Tab list container present');
-assert(htmlContent.includes('id="webview-container"'), 'Webview host container present');
-assert(htmlContent.includes('id="address-form"'), 'Address bar form present');
-assert(htmlContent.includes('id="role-selector"'), 'Role dropdown present');
-assert(htmlContent.includes('id="phone-mode-btn"'), 'Phone mode viewport emulation button present');
-assert(htmlContent.includes('id="split-view-btn"'), 'Split view button present');
-assert(htmlContent.includes('id="extensions-btn"'), 'Extensions button present');
-assert(htmlContent.includes('id="inspect-cookies-btn"'), 'Cookies button present');
-assert(htmlContent.includes('id="devtools-btn"'), 'DevTools button present');
-assert(htmlContent.includes('id="theme-toggle-btn"'), 'Theme toggle button present');
+// 3. Mock Electron for pure main-module tests
+const origLoad = Module._load;
+Module._load = function (request) {
+  if (request === 'electron') {
+    return {
+      app: { getPath: () => '/tmp' },
+      dialog: { showMessageBox: async () => ({ response: 0 }), showOpenDialog: async () => ({ canceled: true }) },
+      session: { defaultSession: {} }
+    };
+  }
+  return origLoad.apply(this, arguments);
+};
+const security = require(path.join(ROOT, 'src/main/security.js'));
+const deeplink = require(path.join(ROOT, 'src/main/deeplink.js'));
+const headers = require(path.join(ROOT, 'src/main/headers.js'));
+const network = require(path.join(ROOT, 'src/main/network.js'));
+const extMod = require(path.join(ROOT, 'src/main/extensions.js'));
+Module._load = origLoad;
 
-// 5. Verify newtab.html Minimal Search Engine Page
-console.log('\n5. Inspecting newtab.html Search Homepage...');
-const newtabContent = fs.readFileSync(path.join(__dirname, '..', 'newtab.html'), 'utf-8');
-assert(newtabContent.includes('rays.foundation'), 'Search homepage title is rays.foundation');
-assert(newtabContent.includes('data-engine="google"'), 'Google engine option present');
-assert(newtabContent.includes('data-engine="duckduckgo"'), 'DuckDuckGo engine option present');
-assert(newtabContent.includes('data-engine="yahoo"'), 'Yahoo engine option present');
-assert(newtabContent.includes('prefers-color-scheme'), 'CSS supports system light/dark theme preference');
+console.log('\n3. Testing security guards...');
+const indexUrl = `file://${path.join(ROOT, 'index.html')}`;
+const newtabUrl = `file://${path.join(ROOT, 'newtab.html')}`;
 
-// 6. Verify Renderer Features: Shortcuts, Phone Mode, Roles A/B/C/D
-console.log('\n6. Inspecting renderer.js Features...');
-const rendererContent = fs.readFileSync(path.join(__dirname, '..', 'renderer.js'), 'utf-8');
-assert(rendererContent.includes('RoleA') && rendererContent.includes('RoleB'), 'Default roles defined as Role A, Role B, Role C, etc.');
-assert(rendererContent.includes('newtab.html'), 'Default URL set to minimal newtab.html page');
-assert(rendererContent.includes('draggable'), 'Drag and drop attribute enabled for tabs');
-assert(rendererContent.includes('togglePhoneMode'), 'Phone mode mobile viewport emulation implemented');
-assert(rendererContent.includes('reloadActiveTab'), 'Active tab reload logic implemented');
-assert(rendererContent.includes('focusAddressBar'), 'Address bar focus logic implemented');
-assert(rendererContent.includes('switchToTabIndex'), 'Tab switching by index (Cmd+1..9) implemented');
-assert(rendererContent.includes('cycleTheme'), 'Theme toggle logic implemented');
-assert(rendererContent.includes('persist:${tabId}') || rendererContent.includes('persist:tab_'), 'Strict tab session partitioning implemented');
+assert(security.isAllowedMainWindowUrl(indexUrl) === true, 'Main window allows exact index.html');
+assert(security.isAllowedMainWindowUrl('file:///etc/passwd') === false, 'Main window blocks arbitrary local file');
+assert(security.isAllowedMainWindowUrl('file:///tmp/evil/index.html') === false, 'Main window blocks fake index.html');
+assert(security.isAllowedMainWindowUrl('https://example.com') === false, 'Main window blocks remote https navigation');
+assert(security.isAllowedGuestUrl('https://github.com') === true, 'Guest allows https URLs');
+assert(security.isAllowedGuestUrl('http://localhost:3000') === true, 'Guest allows http localhost');
+assert(security.isAllowedGuestUrl(newtabUrl) === true, 'Guest allows bundled newtab.html');
+assert(security.isAllowedGuestUrl(indexUrl) === false, 'Guest blocked from shell index.html');
+assert(security.isAllowedGuestUrl('file:///tmp/fake/newtab.html') === false, 'Guest blocked from fake newtab.html');
+assert(security.isAllowedGuestUrl('javascript:alert(1)') === false, 'Guest blocked from javascript: URI');
+assert(security.isLocalhostUrl('https://localhost:3000') === true, 'Localhost bypass matches localhost');
+assert(security.isLocalhostUrl('https://127.0.0.1:8443') === true, 'Localhost bypass matches 127.0.0.1');
+assert(security.isLocalhostUrl('https://localhost.attacker.com') === false, 'Rejects localhost.attacker.com bypass');
+assert(security.isLocalhostUrl('https://127.0.0.1.nip.io') === false, 'Rejects 127.0.0.1.nip.io bypass');
+assert(security.isAllowedPartition('persist:pilot') === true, 'Allows main Pilot workspace partition');
+assert(security.isAllowedPartition('persist:tab_a1b2c3d4') === true, 'Allows tab sandbox partition');
+assert(security.isAllowedPartition('persist:role_RoleA') === true, 'Allows shared role partition');
+assert(security.isAllowedPartition('temp_a1b2c3d4') === true, 'Allows ephemeral partition');
+assert(security.isAllowedPartition('default') === false, 'Rejects default partition');
+assert(security.isAllowedPartition('../escape') === false, 'Rejects traversal partition');
+assert(security.getModernChromeUserAgent().includes('Chrome/') && !security.getModernChromeUserAgent().includes('Electron'), 'Clean Chrome UA');
 
-// 7. Verify Main & Preload Shortcuts & Cybersecurity Guards
-console.log('\n7. Inspecting main.js & preload.js Shortcuts and Security...');
-const mainContent = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf-8');
-const preloadContent = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf-8');
-assert(mainContent.includes('handleShortcutInput'), 'main.js has centralized keyboard shortcut dispatcher');
-assert(mainContent.includes('before-input-event'), 'main.js captures shortcuts inside guest webviews');
-assert(mainContent.includes('will-attach-webview'), 'Cybersecurity: main.js hardens webview attachment');
-assert(mainContent.includes('setPermissionRequestHandler'), 'Cybersecurity: main.js gates sensitive permissions');
-assert(preloadContent.includes('onNewTab') && preloadContent.includes('onReloadTab'), 'preload.js exposes standard browser shortcuts');
-assert(preloadContent.includes('onTogglePhone'), 'preload.js exposes phone mode toggle');
+console.log('\n4. Testing deep links, header sanitizer, network presets & Electron 45 extensions API...');
+const openLink = deeplink.parseDeepLink('omnideck://open?url=http%3A%2F%2Flocalhost%3A3000&role=RoleB&mode=role');
+assert(openLink && openLink.action === 'open' && openLink.url === 'http://localhost:3000' && openLink.role === 'RoleB' && openLink.isolationMode === 'role', 'Parses valid omnideck://open link');
+assert(deeplink.parseDeepLink('omnideck://open?url=javascript:alert(1)') === null, 'Rejects javascript: deep link');
+assert(deeplink.parseDeepLink('omnideck://open?url=file:///etc/passwd') === null, 'Rejects file: deep link');
+const splitLink = deeplink.parseDeepLink('omnideck://split?left=http%3A%2F%2Flocalhost%3A3000&right=http%3A%2F%2Flocalhost%3A5173');
+assert(splitLink && splitLink.action === 'split' && splitLink.rightUrl === 'http://localhost:5173', 'Parses valid omnideck://split link');
 
-// 8. Verify Gemini AI Copilot & Device Portview Toolbar
-console.log('\n8. Inspecting Gemini AI Copilot & Device Portview Elements...');
-assert(htmlContent.includes('id="gemini-btn"'), 'Gemini AI action button present in toolbar');
-assert(htmlContent.includes('id="gemini-drawer"'), 'Gemini AI drawer flyout present');
-assert(htmlContent.includes('gemini-prompt-chip'), 'Synthetic prompt chips present in Gemini drawer');
-assert(htmlContent.includes('id="open-gemini-tab-btn"'), 'Open full Gemini in isolated tab button present');
-assert(htmlContent.includes('id="device-toolbar"'), 'Device portview toolbar present');
-assert(htmlContent.includes('id="device-preset-select"'), 'Device preset select dropdown present');
-assert(htmlContent.includes('samsung-s24-ultra'), 'Galaxy S24 Ultra preset present');
-assert(htmlContent.includes('ipad-pro-11-h'), 'iPad Pro Horizontal preset present');
-assert(htmlContent.includes('id="device-rotate-btn"'), 'Device rotate button present');
-assert(htmlContent.includes('id="device-resizer-left"'), 'Device left stretch resizer handle present');
-assert(htmlContent.includes('id="device-resizer-right"'), 'Device right stretch resizer handle present');
+const cleanHeaders = headers.sanitizeHeaders([
+  { name: 'X-Tenant-Id', value: 'acme', enabled: true },
+  { name: 'Host', value: 'evil.com', enabled: true },
+  { name: 'X-Evil', value: 'bad\r\nInjected: 1', enabled: true },
+  { name: 'Bad Header Name', value: 'x', enabled: true }
+]);
+assert(cleanHeaders.length === 1 && cleanHeaders[0].name === 'X-Tenant-Id', 'Header sanitizer strips Host, CRLF, and malformed names');
+assert(Boolean(network.NETWORK_PRESETS['slow-3g'] && network.NETWORK_PRESETS.offline), 'Network presets include slow-3g & offline');
 
-// 9. Inspect Stylesheet for Gemini & Device Resizer
-console.log('\n9. Inspecting styles.css for Animations & Responsive Layouts...');
-const stylesContent = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf-8');
-assert(stylesContent.includes('[data-theme="light"]'), 'Light theme styles defined');
-assert(stylesContent.includes('[data-theme="dark"]'), 'Dark theme styles defined');
-assert(stylesContent.includes('phone-mode'), 'Phone mode mobile viewport styles defined');
-assert(stylesContent.includes('.device-toolbar'), 'Device toolbar CSS defined');
-assert(stylesContent.includes('.device-resizer'), 'Device draggable resizers CSS defined');
-assert(stylesContent.includes('.gemini-drawer'), 'Gemini AI drawer CSS defined');
-assert(stylesContent.includes('--device-width'), 'Dynamic --device-width CSS variable defined');
-assert(stylesContent.includes('@media (max-width:'), 'Responsive optimizations for mobile/narrow screens defined');
+const mockSess45 = { extensions: { loadExtension: async () => ({ id: 'x' }) }, isPersistent: () => true };
+const mockSessMem = { extensions: { loadExtension: async () => ({ id: 'x' }) }, isPersistent: () => false };
+assert(extMod.getExtApi(mockSess45) === mockSess45.extensions, 'Uses Electron 45 session.extensions API');
+assert(extMod.isPersistentSession(mockSessMem) === false, 'Skips ephemeral memory sessions for extensions');
 
-// 10. Verify RAM Optimization & Hardware Acceleration Flags
-console.log('\n10. Inspecting RAM & Hardware Acceleration Optimization Flags...');
-assert(mainContent.includes('--max-old-space-size=512'), 'RAM capped at 512MB for lean footprint');
-assert(mainContent.includes('enable-gpu-rasterization'), 'GPU rasterization flag enabled for 60fps rendering');
-assert(mainContent.includes('backgroundThrottling: true'), 'Background tab throttling enabled to minimize RAM/CPU usage');
+// 5. Renderer utils & workspace template validation
+console.log('\n5. Testing renderer utils & workspace template validation...');
+const sandbox = {
+  window: { location: { href: indexUrl }, omniDeck: { platform: 'win32' } },
+  navigator: { platform: 'Win32' },
+  localStorage: {
+    _data: new Map(),
+    getItem(k) { return this._data.has(k) ? this._data.get(k) : null; },
+    setItem(k, v) { this._data.set(k, String(v)); },
+    removeItem(k) { this._data.delete(k); }
+  },
+  URL,
+  crypto: require('crypto').webcrypto
+};
+vm.runInNewContext(read('src/renderer/utils.js'), sandbox);
+const utils = sandbox.window.OmniUtils;
 
-// 11. Verify Auto-Updater Integration (GitHub Releases)
-console.log('\n11. Inspecting Auto-Updater Pipeline & GitHub Configuration...');
-assert(pkg.dependencies && pkg.dependencies['electron-updater'], 'electron-updater package installed in dependencies');
-assert(pkg.build?.publish?.provider === 'github', 'Auto-updater publish provider set to github');
-assert(pkg.build?.publish?.owner === 'atharvpratap11', 'GitHub owner set to atharvpratap11');
-assert(pkg.build?.publish?.repo === 'omnideck' || pkg.build?.publish?.repo === 'Rays-OmniDeck', 'GitHub repo configured');
-assert(htmlContent.includes('id="check-updates-btn"'), 'Check for updates button present in UI');
-assert(htmlContent.includes('id="update-banner"'), 'In-browser floating update banner present');
-assert(htmlContent.includes('id="update-restart-btn"'), 'Restart to update button present');
-assert(stylesContent.includes('.update-banner'), 'Update banner styles defined');
-assert(mainContent.includes('autoUpdater.checkForUpdates'), 'main.js wires autoUpdater.checkForUpdates');
-assert(mainContent.includes('autoUpdater.quitAndInstall'), 'main.js wires autoUpdater.quitAndInstall');
-assert(preloadContent.includes('checkForUpdates') && preloadContent.includes('restartAndInstallUpdate'), 'preload.js exposes updater IPC methods');
-// 12. Verify Modern UI Upgrades, Windows Overlay & WhatsApp Web UserAgent
-console.log('\n12. Inspecting Modern UI Upgrades & Windows/WhatsApp Fixes...');
-assert(mainContent.includes('getModernChromeUserAgent'), 'Clean Chrome 133 user agent generator present in main.js');
-assert(rendererContent.includes('useragent'), 'Webviews configured with clean modern Chrome userAgent in renderer.js');
-assert(mainContent.includes('titleBarOverlay'), 'Windows native window controls overlay configured in main.js');
-assert(mainContent.includes('autoHideMenuBar: true'), 'Legacy Win32 menu bar hidden in main.js');
-assert(stylesContent.includes('border-radius: 9999px'), 'Address bar and role selector have complete rounded pill corners');
-assert(!stylesContent.includes('box-shadow: 0 -2px 0 0'), 'Tab top accent line removed for clean floating tab design');
-assert(stylesContent.includes('body.is-fullscreen .tab-strip-container'), 'Tab strip shifts left when fullscreen');
-assert(newtabContent.includes('id="wallpaper-upload-btn"') && newtabContent.includes('polyline points="17 8 12 3 7 8"'), 'Wallpaper upload button uses modern SVG upload icon');
-assert(newtabContent.includes('engine-dropdown-container') && newtabContent.includes('engine-arrow-icon'), 'Search engine custom dropdown with aligned down-arrow present');
+assert(utils.escapeHtml('<img src=x onerror=alert(1)>') === '&lt;img src=x onerror=alert(1)&gt;', 'escapeHtml neutralizes XSS');
+assert(utils.validateHexColor('red; background:url(x)', '#38bdf8') === '#38bdf8', 'validateHexColor blocks CSS injection');
+assert(utils.safeHttpUrl('javascript:alert(1)') === '', 'safeHttpUrl blocks javascript:');
+assert(utils.formatShortcut('⌘⇧S') === 'Ctrl+Shift+S', 'formatShortcut converts shortcuts for Windows/Linux');
+assert(utils.displayUrl(newtabUrl) === 'rays.foundation', 'displayUrl masks local newtab file path');
+assert(utils.resolveUrl('localhost:5173') === 'http://localhost:5173', 'resolveUrl handles localhost ports');
+utils.writeStorage('rays_engine', 'duckduckgo');
+assert(utils.resolveUrl('electron 45').startsWith('https://duckduckgo.com/?q='), 'resolveUrl honors selected engine');
 
-// 13. Verify Notification Blocking, 3-Dot Menu, Tab Overview & Role Color Fidelity
-console.log('\n13. Inspecting Notification Security, 3-Dot Menu, Tab Overview & Role Colors...');
-assert(mainContent.includes("permission === 'notifications'") && mainContent.includes('callback(false)'), 'Notifications explicitly denied in main.js');
-assert(htmlContent.includes('id="more-menu-btn"') && htmlContent.includes('id="more-menu-dropdown"'), 'Chrome-style 3-dot overflow menu present');
-assert(htmlContent.includes('id="tab-overview-overlay"') && htmlContent.includes('id="tab-overview-grid"'), 'Win+Tab Mission Control Tab Overview present');
-assert(stylesContent.includes('.tab-overview-overlay') && stylesContent.includes('.overview-tab-card'), 'Tab Overview styles defined in styles.css');
-assert(stylesContent.includes('var(--role-color) !important'), 'Tab dot and pill strictly match role color');
-assert(stylesContent.includes('opacity: 0') && stylesContent.includes('.ready'), 'Webview prevents white screen flashbang with opacity fade-in');
-assert(rendererContent.includes('toggleTabOverview') && rendererContent.includes('openTabOverview'), 'Tab Overview controller functions implemented in renderer.js');
-assert(rendererContent.includes("createTab({ role: 'Gemini'"), 'Gemini opens in dedicated Gemini role');
+const validTpl = utils.validateWorkspaceTemplate({
+  name: 'QA Stack',
+  tabs: [
+    { role: 'RoleA', label: 'Admin', color: '#10b981', isolationMode: 'role', url: 'http://localhost:3000', pinned: true },
+    { role: 'RoleB', url: 'javascript:alert(1)' }
+  ]
+});
+assert(validTpl && validTpl.tabs.length === 1 && validTpl.tabs[0].pinned === true, 'Workspace template validator drops malicious URLs');
+
+// 6. Security, Hygiene & Packaging Checks
+console.log('\n6. Checking CSP, packaging, Electron 45 & legacy cleanup...');
+const indexHtml = read('index.html');
+const newtabHtml = read('newtab.html');
+const mainJs = read('main.js');
+const preloadJs = read('preload.js');
+const css = read('styles.css');
+const allRendererJs = ['utils.js', 'state.js', 'tabs.js', 'overlays.js', 'main.js'].map((f) => read(`src/renderer/${f}`)).join('\n');
+
+assert(indexHtml.includes("script-src 'self'") && !indexHtml.includes("script-src 'self' 'unsafe-inline'"), 'index.html CSP disallows unsafe-inline scripts');
+assert(newtabHtml.includes("script-src 'self'") && !newtabHtml.includes('<script>'), 'newtab.html CSP strict & zero inline JS');
+assert(!mainJs.includes('abhiSandbox') && !preloadJs.includes('abhiSandbox') && !allRendererJs.includes('abhiSandbox'), 'Removed abhiSandbox legacy name');
+assert(!indexHtml.includes('abhi.health') && !allRendererJs.includes('abhi.health'), 'Removed abhi.health legacy branding');
+assert(!allRendererJs.includes('onclick='), 'Zero inline onclick handlers');
+assert(indexHtml.includes('id="pinned-list"') && indexHtml.includes('id="pilot-list"') && indexHtml.includes('id="dp-panel-network"') && indexHtml.includes('id="dp-panel-storage"'), 'Pilot workspace, pinned tabs & Inspector markup present');
+assert(!newtabHtml.includes(':3000') && !newtabHtml.includes(':5173'), 'Home page free of port shortcut clutter');
+assert(!css.includes('--font-mono') && !css.includes('#38bdf8'), 'UI free of monospace robotic fonts and neon cyan');
+assert(css.includes('.pinned-tab-tile') && css.includes('.panel-tabs') && css.includes('.settings-menu') && css.includes('.overview-card-thumb'), 'CSS parity for minimal v2.0 components');
+
+const pkg = JSON.parse(read('package.json'));
+const electronMajor = parseInt(String(pkg.devDependencies?.electron || '').replace(/[^0-9]/, ''), 10);
+assert(pkg.version === '2.0.0', 'Package bumped to v2.0.0');
+assert(electronMajor >= 45, `Electron upgraded to v${electronMajor}`);
+assert(pkg.build?.mac?.hardenedRuntime === true && pkg.build?.mac?.entitlements === 'build/entitlements.mac.plist', 'macOS Hardened Runtime + entitlements configured');
+assert(pkg.build?.files?.includes('assets/logo.svg') && !pkg.build?.files?.includes('assets/logo.png'), 'Bundle uses crisp vector SVG logo');
 
 console.log(`\n========================================`);
-console.log(`Test Results: ${passed} Passed, ${failed} Failed`);
+console.log(`Results: ${passed} Passed, ${failed} Failed`);
 console.log(`========================================\n`);
 
-if (failed > 0) {
-  process.exit(1);
-} else {
-  console.log('🎉 All verification checks passed successfully!');
-}
+if (failed > 0) process.exit(1);

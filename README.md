@@ -1,25 +1,64 @@
-# Rays OmniDeck 
+# Rays OmniDeck v2.0
 
-**Rays OmniDeck** is a specialized Electron/Chromium-based desktop testing browser engineered to test and validate concurrent multi-user workflows simultaneously in a single window with **zero session bleeding or cookie leakage**.
+**Rays OmniDeck** is a developer-focused desktop browser running on **Electron 45 / Chromium 156** engineered for concurrent multi-role sessions, responsive testing, custom HTTP headers, network throttling, and strict cookie/storage isolation in one window.
 
 ---
 
-## Key Features
+## Core Capabilities
 
-1. **Strict Tab-Level Session Isolation:**
-   - Every tab operates in an isolated Chromium session partition (`persist:tab_<id>`).
-   - Cookies, `localStorage`, `sessionStorage`, `IndexedDB`, and cache instances are completely partitioned and persist across restarts.
-2. **Auto-Updater Integration (`electron-updater`):**
-   - Direct integration with GitHub repository: [`atharvpratap11/omnideck`](https://github.com/atharvpratap11/omnideck).
-   - Silent background downloading with real-time download progress.
-   - Non-intrusive floating **" Update Ready — Restart to Update"** notification banner.
-   - Manual **"Check for Updates"** button in the navigation toolbar.
-3. **Gemini AI Sandbox Copilot:**
-   - Slide-out testing copilot drawer to generate synthetic patient profiles, prescription payloads, multi-role test scenarios, and bug reports.
-   - One-click button to launch Google Gemini in an isolated tab session.
-4. **Device Portview Viewport Emulation:**
-   - Presets for Apple iPhones (16 Pro Max, 16/15/14, 13 mini, SE), Samsung Flagships (S24 Ultra, S24, Z Fold), and Tablets (iPad Pro, iPad Mini, Galaxy Tab S9) in both portrait and landscape.
-   - Drag-to-stretch horizontal handles for custom viewport sizing.
-5. **Multi-Role Customization & Split View:**
-   - Configurable roles (Role A, Role B, Role C, or custom personas).
-   - Dual-tab split view mode (`Cmd/Ctrl + Shift + S`).
+1. **Pilot (Main) & Isolated Workspaces**
+   - **Pilot (`persist:pilot`)**: your permanent everyday browser — keep Google, Gemini, Spotify, GitHub, and Slack signed in across all Pilot tabs (`Cmd/Ctrl + Shift + P` jumps back to Pilot from anywhere).
+   - **Tab Sandbox (`TAB`)**: `persist:tab_<id>` — isolated cookies, `localStorage`, `IndexedDB`, and cache per tab.
+   - **Shared Role Profile (`ROLE`)**: `persist:role_<Role>` — tabs sharing a role share auth cookies while staying isolated from other roles.
+   - **Temporary (`Temp`)**: in-memory `temp_<id>` partition wiped automatically on close.
+2. **Arc × Opera One Workspace UI**
+   - Toggleable **vertical sidebar** (default) with **pinned favorites** and **horizontal top tab strip**.
+   - **Session Restore on Launch** (opt-in toggle; ephemeral tabs are never persisted).
+   - **Command Palette (`Cmd/Ctrl + K`)** across tabs, templates, actions, bookmarks, and `localhost` ports.
+   - **Workspace Tab Overview (`Cmd/Ctrl + Shift + O`)** with live preview thumbnails and search filtering.
+   - **Dual-Role Split View (`Cmd/Ctrl + Shift + S` or `Cmd/Ctrl + \`)** with pane selector, swap, and draggable divider.
+3. **Dev Power Panel (`Cmd/Ctrl + Shift + C`)**
+   - **Cookies**: search, delete individual cookies, switch isolation mode, clear cache only, or wipe partition storage.
+   - **Storage**: inspect and clear live `localStorage` and `sessionStorage` keys for the active origin.
+   - **Headers & Net**: inject custom HTTP request headers per partition (e.g., `X-Tenant-Id`) and throttle network per tab (`Fast 4G`, `Fast 3G`, `Slow 3G`, `Offline`).
+   - **Workspace**: built-in multi-role templates plus validated JSON Export / Import.
+4. **CLI & Protocol Deep Links (`omnideck://`)**
+   - `omnideck://open?url=http://localhost:3000&role=RoleA&mode=tab`
+   - `omnideck://split?left=http://localhost:3000&right=http://localhost:3000`
+5. **Developer & Browser Essentials**
+   - **Memory Saver (Tab Hibernation)** with auto-sleep (pinned/audio tabs protected).
+   - **Responsive Device Viewport (`Cmd/Ctrl + Shift + M`)** with exact W×H inputs, rotation, mobile User-Agent toggle, and drag resize.
+   - **Live TLS Certificate Inspector**, **Universal Extensions** (`session.extensions`), **Find in Page (`Cmd/Ctrl + F`)**, per-tab zoom, **Downloads (`Cmd/Ctrl + J`)**, native page/tab context menus, audio mute, and crash/offline error recovery.
+6. **Hardened Security Model**
+   - Strict CSP with **zero `unsafe-inline` scripts** on both shell and start page.
+   - Context isolation, sandboxing, IPC sender verification, partition allowlisting, CRLF-safe header sanitization, and exact-hostname localhost TLS dev bypass.
+   - Notifications denied globally; sensitive permissions require explicit per-origin consent.
+
+---
+
+## Development & Release
+
+```bash
+npm install
+npm start       # Launch v2.0 locally
+npm test        # Run behavioral, security & hygiene suite
+npm run smoke   # Headless Electron boot check
+npm run dist:mac
+npm run dist:win
+```
+
+### Automated Signing & Release Pipeline
+- `.github/workflows/ci.yml` runs tests + boot smoke check on Ubuntu and macOS.
+- `.github/workflows/release.yml` builds signed/notarized macOS (`arm64` + `x64`) and Windows (`x64`) installers on `v*` tags when signing secrets are configured.
+- `.github/dependabot.yml` keeps Electron/Chromium patches updated monthly.
+
+---
+
+## Architecture
+
+- `main.js` — Main process lifecycle, protocol handler, IPC routing, context menus, updater
+- `src/main/` — `security.js`, `shortcuts.js`, `extensions.js`, `downloads.js`, `deeplink.js`, `headers.js`, `network.js`
+- `preload.js` — Minimal `window.omniDeck` `contextBridge` API
+- `index.html`, `styles.css`, `src/renderer/` — Zero-build modular browser shell
+- `newtab.html`, `src/newtab/newtab.js` — Strict-CSP local workspace start page
+- `build/entitlements.mac.plist` — macOS Hardened Runtime entitlements
